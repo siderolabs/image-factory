@@ -516,6 +516,8 @@ func EnhanceFromSchematic(
 				return prof, fmt.Errorf("error getting official extensions: %w", err)
 			}
 
+			seenExtensions := map[string]struct{}{}
+
 			for _, extensionName := range schematic.Customization.SystemExtensions.OfficialExtensions {
 				extensionRef := findExtension(availableExtensions, extensionName)
 
@@ -529,6 +531,14 @@ func EnhanceFromSchematic(
 				if value.IsZero(extensionRef) {
 					return prof, xerrors.NewTaggedf[InvalidErrorTag]("official extension %q is not available for Talos version %s", extensionName, versionTag)
 				}
+
+				// Duplicates are rejected on schematic creation, but the schematic might have been
+				// stored before that, and an alias resolves to the same extension as its real name.
+				if _, seen := seenExtensions[extensionRef.TaggedReference.String()]; seen {
+					continue
+				}
+
+				seenExtensions[extensionRef.TaggedReference.String()] = struct{}{}
 
 				imagePath, err := artifactProducer.GetExtensionImage(ctx, artifacts.Arch(prof.Arch), extensionRef)
 				if err != nil {
@@ -566,7 +576,7 @@ func EnhanceFromSchematic(
 			}
 
 			if value.IsZero(overlayRef) {
-				return prof, xerrors.NewTaggedf[InvalidErrorTag]("official overlay %q is not available for Talos version %s", overlayRef, versionTag)
+				return prof, xerrors.NewTaggedf[InvalidErrorTag]("official overlay %q is not available for Talos version %s", schematic.Overlay.Name, versionTag)
 			}
 
 			imageNativePath, err := artifactProducer.GetOverlayImage(ctx, artifacts.Arch(runtime.GOARCH), overlayRef)
@@ -629,6 +639,12 @@ func EnhanceFromSchematic(
 		}
 
 		if schematic.Customization.DiskImage.SectorSize != 0 {
+			// schematics are validated on creation, but re-check here, as the schematic
+			// might have been stored before the validation was introduced.
+			if sectorSize := schematic.Customization.DiskImage.SectorSize; sectorSize != 512 && sectorSize != 4096 {
+				return prof, xerrors.NewTaggedf[InvalidErrorTag]("invalid diskImage sectorSize %d: must be 512 or 4096", sectorSize)
+			}
+
 			if prof.Output.ImageOptions == nil {
 				prof.Output.ImageOptions = &profile.ImageOptions{}
 			}

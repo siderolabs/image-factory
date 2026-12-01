@@ -1107,7 +1107,7 @@ export interface components {
     /** @description Official Talos system extensions to install into the image. */
     SystemExtensions: {
       /**
-       * @description Catalog names resolved automatically to versions compatible with Talos.
+       * @description Catalog names resolved automatically to versions compatible with Talos. Each name may appear only once; a schematic with a repeated name is rejected when it is created.
        * @example [
        *       "siderolabs/amd-ucode",
        *       "siderolabs/gvisor"
@@ -1133,11 +1133,12 @@ export interface components {
     /** @description Options applied only when producing disk images. */
     DiskImageCustomization: {
       /**
-       * @description Disk-image sector size in bytes. An omitted or zero value uses 512 bytes.
+       * @description Disk-image sector size in bytes. Only 512 and 4096 are supported; an omitted or zero value uses 512 bytes. Any other value is rejected when the schematic is created.
        * @default 512
        * @example 4096
+       * @enum {integer}
        */
-      sectorSize?: number
+      sectorSize?: 0 | 512 | 4096
     }
     /** @description Board overlay selected for image generation. */
     OverlayConfiguration: {

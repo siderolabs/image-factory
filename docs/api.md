@@ -324,14 +324,16 @@ Schematic fields:
 | `customization.embeddedMachineConfiguration` | String containing YAML-encoded Talos machine configuration documents. |
 | `customization.extraKernelArgs` | Array of strings. |
 | `customization.meta` | Array of objects with an unsigned 8-bit integer `key` (`0` through `255`) and string `value`. |
-| `customization.systemExtensions.officialExtensions` | Array of official extension names. |
+| `customization.systemExtensions.officialExtensions` | Array of official extension names; each name may appear only once. |
 | `customization.bootloader` | `auto`, `dual-boot`, `grub` or `sd-boot`; an omitted value uses automatic selection. |
 | `customization.secureboot.enrollKeys` | `off`, `manual`, `if-safe` or `force`; defaults to `if-safe`. |
 | `customization.secureboot.includeWellKnownCertificates` | Boolean. |
-| `customization.diskImage.sectorSize` | Unsigned integer number of bytes; defaults to `512` when omitted. |
+| `customization.diskImage.sectorSize` | `512` or `4096` (bytes); defaults to `512` when omitted or `0`. |
 | `overlay.image` | Overlay container image string. |
 | `overlay.name` | Overlay name string. |
 | `overlay.options` | Optional free-form YAML/JSON object interpreted by the selected overlay. |
+
+A schematic which violates these constraints (an unsupported `sectorSize`, a repeated official extension, or an `embeddedMachineConfiguration` which is not well-formed YAML) is rejected with `400 Bad Request` and is not stored.
 
 Output is a JSON object containing the schematic ID and the canonical schematic body as YAML:
 

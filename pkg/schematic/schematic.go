@@ -10,6 +10,7 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"errors"
+	"io"
 
 	"github.com/siderolabs/gen/xerrors"
 	"github.com/siderolabs/talos/pkg/machinery/imager/imageropts"
@@ -33,11 +34,56 @@ type Schematic struct {
 
 // Validate validates the schematic.
 func (s *Schematic) Validate(enterprise bool) error {
+	var errs error
+
 	if enterprise {
-		return s.validateEnterprise()
+		errs = errors.Join(errs, s.validateEnterprise())
+	} else {
+		errs = errors.Join(errs, s.validate())
 	}
 
-	return s.validate()
+	// Perform some better validation of sector size. This is passed down to
+	// code that doesn't handle arbitrary values.
+	switch sectorSize := s.Customization.DiskImage.SectorSize; sectorSize {
+	case 0, 512, 4096: // zero means "use the default" (512)
+	default:
+		errs = errors.Join(errs, xerrors.NewTaggedf[InvalidErrorTag]("invalid diskImage sectorSize %d: must be 512 or 4096", sectorSize))
+	}
+
+	// Each extension is extracted and compressed into the image separately, so a
+	// repeated extension only costs build time and image size.
+	seenExtensions := make(map[string]bool, len(s.Customization.SystemExtensions.OfficialExtensions))
+
+	for _, extension := range s.Customization.SystemExtensions.OfficialExtensions {
+		if _, seen := seenExtensions[extension]; seen {
+			errs = errors.Join(errs, xerrors.NewTaggedf[InvalidErrorTag]("duplicate official extension %q", extension))
+		}
+
+		seenExtensions[extension] = true
+	}
+
+	// Only check that the embedded machine configuration is well-formed YAML (it might
+	// contain several documents), the contents are not validated.
+	if s.Customization.EmbeddedMachineConfiguration != "" {
+		dec := yaml.NewDecoder(bytes.NewReader([]byte(s.Customization.EmbeddedMachineConfiguration)))
+
+		for {
+			var document any
+
+			err := dec.Decode(&document)
+			if errors.Is(err, io.EOF) {
+				break
+			}
+
+			if err != nil {
+				errs = errors.Join(errs, xerrors.NewTaggedf[InvalidErrorTag]("invalid embeddedMachineConfiguration: %w", err))
+
+				break
+			}
+		}
+	}
+
+	return errs
 }
 
 func (s *Schematic) validate() error {

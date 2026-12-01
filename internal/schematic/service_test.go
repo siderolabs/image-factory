@@ -33,6 +33,55 @@ func TestServiceCreateAssignsAuthenticatedOwner(t *testing.T) {
 	require.Same(t, configuration, store.putConfiguration)
 }
 
+func TestServiceCreateRejectsDuplicateExtensions(t *testing.T) {
+	t.Parallel()
+
+	store := &schematicStore{}
+	service := schematic.NewService(store, false, false)
+
+	_, err := service.Create(t.Context(), &schematicpkg.Schematic{
+		Customization: schematicpkg.Customization{
+			SystemExtensions: schematicpkg.SystemExtensions{
+				OfficialExtensions: []string{"siderolabs/gvisor", "siderolabs/gvisor"},
+			},
+		},
+	})
+	require.ErrorContains(t, err, `duplicate official extension "siderolabs/gvisor"`)
+	require.True(t, xerrors.TagIs[schematicpkg.InvalidErrorTag](err))
+	require.Nil(t, store.putConfiguration)
+}
+
+func TestServiceCreateRejectsInvalidSectorSize(t *testing.T) {
+	t.Parallel()
+
+	for _, sectorSize := range []uint{1, 91, 100, 1024, 1 << 40, 511} {
+		store := &schematicStore{}
+		service := schematic.NewService(store, false, false)
+
+		_, err := service.Create(t.Context(), &schematicpkg.Schematic{
+			Customization: schematicpkg.Customization{
+				DiskImage: schematicpkg.DiskImageCustomization{SectorSize: sectorSize},
+			},
+		})
+		require.ErrorContains(t, err, "invalid diskImage sectorSize", "sector size %d", sectorSize)
+		require.True(t, xerrors.TagIs[schematicpkg.InvalidErrorTag](err), "sector size %d", sectorSize)
+		require.Nil(t, store.putConfiguration, "sector size %d", sectorSize)
+	}
+
+	for _, sectorSize := range []uint{0, 512, 4096} {
+		store := &schematicStore{}
+		service := schematic.NewService(store, false, false)
+
+		_, err := service.Create(t.Context(), &schematicpkg.Schematic{
+			Customization: schematicpkg.Customization{
+				DiskImage: schematicpkg.DiskImageCustomization{SectorSize: sectorSize},
+			},
+		})
+		require.NoError(t, err, "sector size %d", sectorSize)
+		require.NotNil(t, store.putConfiguration, "sector size %d", sectorSize)
+	}
+}
+
 func TestServiceCreateRejectsMismatchedOwner(t *testing.T) {
 	t.Parallel()
 

@@ -152,6 +152,14 @@ func TestUnmarshalID(t *testing.T) {
 	}
 }
 
+func schematicWithSectorSize(size uint) schematic.Schematic {
+	return schematic.Schematic{
+		Customization: schematic.Customization{
+			DiskImage: schematic.DiskImageCustomization{SectorSize: size},
+		},
+	}
+}
+
 func TestValidate(t *testing.T) {
 	t.Parallel()
 
@@ -188,6 +196,111 @@ func TestValidate(t *testing.T) {
 				Owner: "alice",
 			},
 			expectError: false,
+		},
+		{
+			name:        "sector size 512",
+			schematic:   schematicWithSectorSize(512),
+			expectError: false,
+		},
+		{
+			name:        "sector size 4096",
+			schematic:   schematicWithSectorSize(4096),
+			expectError: false,
+		},
+		{
+			name:        "sector size smaller than GPT header",
+			schematic:   schematicWithSectorSize(1),
+			expectError: true,
+		},
+		{
+			name:        "sector size not a real sector size",
+			schematic:   schematicWithSectorSize(100),
+			expectError: true,
+		},
+		{
+			name:        "sector size huge",
+			schematic:   schematicWithSectorSize(1 << 40),
+			expectError: true,
+		},
+		{
+			name:        "enterprise/sector size 4096",
+			enterprise:  true,
+			schematic:   schematicWithSectorSize(4096),
+			expectError: false,
+		},
+		{
+			name:        "enterprise/sector size invalid",
+			enterprise:  true,
+			schematic:   schematicWithSectorSize(1),
+			expectError: true,
+		},
+		{
+			name: "distinct extensions",
+			schematic: schematic.Schematic{
+				Customization: schematic.Customization{
+					SystemExtensions: schematic.SystemExtensions{
+						OfficialExtensions: []string{"siderolabs/gvisor", "siderolabs/amd-ucode"},
+					},
+				},
+			},
+			expectError: false,
+		},
+		{
+			name: "duplicate extensions",
+			schematic: schematic.Schematic{
+				Customization: schematic.Customization{
+					SystemExtensions: schematic.SystemExtensions{
+						OfficialExtensions: []string{"siderolabs/gvisor", "siderolabs/amd-ucode", "siderolabs/gvisor"},
+					},
+				},
+			},
+			expectError: true,
+		},
+		{
+			name: "embedded config valid yaml",
+			schematic: schematic.Schematic{
+				Customization: schematic.Customization{
+					EmbeddedMachineConfiguration: "apiVersion: v1alpha1\nkind: HostnameConfig\nhostname: my-custom-hostname\n",
+				},
+			},
+			expectError: false,
+		},
+		{
+			name: "embedded config multi-document yaml",
+			schematic: schematic.Schematic{
+				Customization: schematic.Customization{
+					EmbeddedMachineConfiguration: "version: v1alpha1\nmachine:\n  type: worker\n---\napiVersion: v1alpha1\nkind: HostnameConfig\nhostname: my-custom-hostname\n",
+				},
+			},
+			expectError: false,
+		},
+		{
+			name: "embedded config invalid yaml",
+			schematic: schematic.Schematic{
+				Customization: schematic.Customization{
+					EmbeddedMachineConfiguration: "machine:\n  type: worker\n bad: indent\n",
+				},
+			},
+			expectError: true,
+		},
+		{
+			name: "embedded config invalid second document",
+			schematic: schematic.Schematic{
+				Customization: schematic.Customization{
+					EmbeddedMachineConfiguration: "version: v1alpha1\n---\nkey: [unclosed\n",
+				},
+			},
+			expectError: true,
+		},
+		{
+			// the value used in the integration tests
+			name: "embedded config with /n instead of newlines",
+			schematic: schematic.Schematic{
+				Customization: schematic.Customization{
+					EmbeddedMachineConfiguration: "apiVersion: v1alpha1/nkind: HostnameConfig/nhostname: my-custom-hostname/nauto: off",
+				},
+			},
+			expectError: true,
 		},
 	} {
 		t.Run(test.name, func(t *testing.T) {

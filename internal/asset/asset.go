@@ -11,6 +11,7 @@ import (
 	"fmt"
 	"io"
 	"os"
+	"runtime/debug"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
@@ -204,12 +205,27 @@ func (b *Builder) Build(ctx context.Context, prof profile.Profile, versionString
 //
 // reqID is the request ID, carried into the detached build context so build logs
 // keep the request_id.
-func (b *Builder) buildAndCache(reqID, profileHash string, prof profile.Profile, versionString, filename string) (BootAsset, error) {
+func (b *Builder) buildAndCache(reqID, profileHash string, prof profile.Profile, versionString, filename string) (result BootAsset, err error) {
 	// detach the context to make sure the asset is built no matter if the request is canceled.
 	ctx, cancel := context.WithTimeout(ctxlog.WithRequestID(context.Background(), reqID), 20*time.Minute)
 	defer cancel()
 
 	logger := ctxlog.Logger(ctx, b.logger)
+
+	// This runs inside singleflight.DoChan, which re-panics in a new goroutine on a panic
+	// in the callback: no recovery handler can catch that, and the whole process goes down.
+	// Convert a panic in the build into a failure of this build only.
+	defer func() {
+		if recovered := recover(); recovered != nil {
+			logger.Error("panic while building asset",
+				zap.Any("panic", recovered),
+				zap.String("profile_hash", profileHash),
+				zap.ByteString("stack", debug.Stack()),
+			)
+
+			result, err = nil, fmt.Errorf("panic while building asset: %v", recovered)
+		}
+	}()
 
 	asset, err := b.build(ctx, prof, versionString)
 	if err != nil {

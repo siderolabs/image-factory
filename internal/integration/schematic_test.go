@@ -27,7 +27,7 @@ import (
 // nonexistentSchematicID is a fixed ID that will never be created.
 const nonexistentSchematicID = "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
 
-const testEmbdeddedMachineConfiguration = "apiVersion: v1alpha1/nkind: HostnameConfig/nhostname: my-custom-hostname/nauto: off"
+const testEmbdeddedMachineConfiguration = "apiVersion: v1alpha1\nkind: HostnameConfig\nhostname: my-custom-hostname\nauto: off"
 
 // Schematic IDs are computed at init time because in enterprise builds the owner
 // is embedded in the schematic YAML before hashing, changing the resulting ID.

@@ -195,7 +195,10 @@ SystemExtensions:
   properties:
     officialExtensions:
       type: array
-      description: Catalog names resolved automatically to versions compatible with Talos.
+      description: >-
+        Catalog names resolved automatically to versions compatible with Talos. Each name may
+        appear only once; a schematic with a repeated name is rejected when it is created.
+      uniqueItems: true
       items:
         type: string
         minLength: 1
@@ -232,8 +235,13 @@ DiskImageCustomization:
   properties:
     sectorSize:
       type: integer
-      description: Disk-image sector size in bytes. An omitted or zero value uses 512 bytes.
-      minimum: 0
+      description: >-
+        Disk-image sector size in bytes. Only 512 and 4096 are supported; an omitted or zero
+        value uses 512 bytes. Any other value is rejected when the schematic is created.
+      enum:
+        - 0
+        - 512
+        - 4096
       default: 512
       examples:
         - 4096
