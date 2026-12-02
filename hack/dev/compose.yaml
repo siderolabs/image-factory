@@ -1,3 +1,5 @@
+name: image-factory
+
 configs:
   if_config:
     file: config.yaml
@@ -43,7 +45,6 @@ services:
     entrypoint: ["/busybox/sh", "/src/hack/push-extra-extensions.sh"]
     command: ["registry.local:5000"]
   node-dev:
-    container_name: local-node
     image: ${JS_TOOLCHAIN:?error}
     volumes:
       - ../../frontend:/app
@@ -82,6 +83,7 @@ services:
         - DIS_VULNCHECK_VERSION=${DIS_VULNCHECK_VERSION:?error}
         - HELMDOCS_VERSION=${HELMDOCS_VERSION:?error}
         - JS_TOOLCHAIN=${JS_TOOLCHAIN:?error}
+        - SYFT_VERSION=${SYFT_VERSION:?error}
     command:
       - --log-level=debug
       - --config=/etc/image-factory/config.yaml
