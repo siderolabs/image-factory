@@ -39,5 +39,6 @@ export const BackOnly: Story = {
 export const Busy: Story = {
   args: {
     busy: true,
+    busyLabel: 'Creating schematic...',
   },
 }

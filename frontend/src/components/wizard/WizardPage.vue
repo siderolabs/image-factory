@@ -7,6 +7,7 @@ file, You can obtain one at http://mozilla.org/MPL/2.0/.
 import { useMutation, useQuery } from '@tanstack/vue-query'
 import { useRouteQuery } from '@vueuse/router'
 import { computed, onMounted, useTemplateRef, watch } from 'vue'
+import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 
 import { boardsQuery, createSchematicMutation, platformsQuery, schematicQuery } from '@/api/queries'
@@ -33,6 +34,7 @@ import {
   type WizardParams,
 } from '@/wizard/params'
 
+const { t } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
@@ -93,7 +95,6 @@ const restoring = computed(
   () => schematicLoading.value || (!!restored.value?.overlay && boardsLoading.value),
 )
 const restoreError = computed(() => (schematicError.value ?? boardsError.value)?.message)
-const displayError = computed(() => restoreError.value ?? createError.value?.message)
 
 const step = computed(() => currentStep(params.value))
 
@@ -120,7 +121,21 @@ const archDecided = computed(() => {
 
 function next(patch: Partial<WizardParams>) {
   Object.assign(draft.value, patch)
-  router.push({ query: toQuery({ ...params.value, ...patch, schematicId: undefined }) })
+
+  const choices = { ...params.value, ...patch, schematicId: undefined }
+
+  // Creating the schematic can take several seconds, so the last step waits on its Next button rather than on a blank
+  // final step, and stays to show an error. An SBC's schematic needs its board's overlay: without the boards, the final
+  // step creates it once they load.
+  if (currentStep(choices) !== 'final' || (choices.target === 'sbc' && !boards.value)) {
+    router.push({ query: toQuery(choices) })
+
+    return
+  }
+
+  createSchematic(toSchematicOf(choices), {
+    onSuccess: (result) => router.push({ query: toQuery({ ...choices, schematicId: result.id }) }),
+  })
 }
 
 function back() {
@@ -153,7 +168,8 @@ watch(
   },
 )
 
-// The final step creates the schematic of the choices, then links to it.
+// The customization step's Next creates the schematic of the choices, then goes on to the final step, which links to
+// it. A final step reached without a schematic, such as from the browser history, creates it itself.
 const {
   mutate: createSchematic,
   reset: resetCreate,
@@ -161,8 +177,21 @@ const {
   error: createError,
 } = useMutation(createSchematicMutation())
 const creating = computed(
-  () => createPending.value || (step.value === 'final' && boardsLoading.value),
+  () => step.value === 'final' && (createPending.value || boardsLoading.value),
 )
+const displayError = computed(
+  () => restoreError.value ?? (step.value === 'final' ? createError.value?.message : undefined),
+)
+
+// An error from creating the schematic belongs to the step it was shown on.
+watch(step, () => resetCreate())
+
+function toSchematicOf(p: WizardParams) {
+  const overlay =
+    p.target === 'sbc' ? boards.value?.find((b) => b.name === p.board)?.overlay : undefined
+
+  return toSchematic(p, draft.value.embeddedConfig ?? '', overlay)
+}
 
 watch(
   () => {
@@ -176,12 +205,9 @@ watch(
     return p
   },
   (p) => {
-    if (!p) return resetCreate()
+    if (!p) return
 
-    const overlay =
-      p.target === 'sbc' ? boards.value?.find((b) => b.name === p.board)?.overlay : undefined
-
-    createSchematic(toSchematic(p, draft.value.embeddedConfig ?? '', overlay), {
+    createSchematic(toSchematicOf(p), {
       onSuccess: (result) => router.replace({ query: toQuery({ ...p, schematicId: result.id }) }),
     })
   },
@@ -193,60 +219,68 @@ watch(
   <div class="flex h-full flex-col">
     <div class="relative grow overflow-auto">
       <main class="container mx-auto flex min-h-full flex-col px-base py-section">
-        <AppSpinner v-if="restoring || creating" class="size-8" />
+        <AppSpinner v-if="restoring" class="size-8" />
+        <p v-else-if="creating" class="flex items-center gap-snug type-body text-content-secondary">
+          <AppSpinner class="size-8" />
+          {{ t('final.creating') }}
+        </p>
         <ErrorNote v-else-if="displayError" :message="displayError" />
-        <StepTarget v-else-if="step === 'target'" ref="step" @next="next" />
-        <StepVersion
-          v-else-if="step === 'version'"
-          ref="step"
-          :target="params.target!"
-          @next="next"
-        />
-        <StepPlatform
-          v-else-if="step === 'platform'"
-          ref="step"
-          :version="params.version!"
-          @next="next"
-        />
-        <StepBoard
-          v-else-if="step === 'board'"
-          ref="step"
-          :version="params.version!"
-          @next="next"
-        />
-        <StepArch
-          v-else-if="step === 'arch'"
-          ref="step"
-          :target="params.target!"
-          :version="params.version!"
-          :platform="params.platform"
-          @next="next"
-        />
-        <StepExtensions
-          v-else-if="step === 'extensions'"
-          ref="step"
-          :version="params.version!"
-          @next="next"
-        />
-        <StepCustomization
-          v-else-if="step === 'customization'"
-          ref="step"
-          :target="params.target!"
-          :version="params.version!"
-          :board="params.board"
-          :secure-boot="params.secureBoot"
-          @next="next"
-        />
-        <StepFinal
-          v-else-if="step === 'final' && params.schematicId"
-          :schematic-id="params.schematicId"
-          :target="params.target!"
-          :version="params.version!"
-          :arch="params.arch!"
-          :platform="params.platform"
-          :board="params.board"
-          :secure-boot="params.secureBoot"
-        />
+        <!-- The step can't be changed while its schematic is being created. -->
+        <div v-else class="contents" :inert="createPending">
+          <ErrorNote v-if="createError" class="mb-base" :message="createError.message" />
+          <StepTarget v-if="step === 'target'" ref="step" @next="next" />
+          <StepVersion
+            v-else-if="step === 'version'"
+            ref="step"
+            :target="params.target!"
+            @next="next"
+          />
+          <StepPlatform
+            v-else-if="step === 'platform'"
+            ref="step"
+            :version="params.version!"
+            @next="next"
+          />
+          <StepBoard
+            v-else-if="step === 'board'"
+            ref="step"
+            :version="params.version!"
+            @next="next"
+          />
+          <StepArch
+            v-else-if="step === 'arch'"
+            ref="step"
+            :target="params.target!"
+            :version="params.version!"
+            :platform="params.platform"
+            @next="next"
+          />
+          <StepExtensions
+            v-else-if="step === 'extensions'"
+            ref="step"
+            :version="params.version!"
+            @next="next"
+          />
+          <StepCustomization
+            v-else-if="step === 'customization'"
+            ref="step"
+            :target="params.target!"
+            :version="params.version!"
+            :board="params.board"
+            :secure-boot="params.secureBoot"
+            @next="next"
+          />
+          <StepFinal
+            v-else-if="step === 'final' && params.schematicId"
+            :schematic-id="params.schematicId"
+            :target="params.target!"
+            :version="params.version!"
+            :arch="params.arch!"
+            :platform="params.platform"
+            :board="params.board"
+            :secure-boot="params.secureBoot"
+          />
+        </div>
       </main>
     </div>
 
@@ -254,6 +288,8 @@ watch(
       v-if="!restoring && !creating"
       :back="!!(restoreError || createError) || step !== 'target'"
       :next="stepComponent?.canNext"
+      :busy="createPending"
+      :busy-label="t('final.creating')"
       @back="back"
       @next="stepComponent?.next()"
     />

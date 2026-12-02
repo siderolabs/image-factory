@@ -4,17 +4,22 @@ License, v. 2.0. If a copy of the MPL was not distributed with this
 file, You can obtain one at http://mozilla.org/MPL/2.0/.
 -->
 <script setup lang="ts">
+import { refDebounced } from '@vueuse/core'
+import { computed, toRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 
 import AppIcon from '@/components/AppIcon.vue'
+import AppSpinner from '@/components/AppSpinner.vue'
 
-defineProps<{
+const props = defineProps<{
   /** Shows the Back button. */
   back?: boolean
   /** Shows the Next button. */
   next?: boolean
   /** Disables the buttons while a step's request is in flight. */
   busy?: boolean
+  /** Says what the request is doing, beside the buttons, once it has taken long enough to notice. */
+  busyLabel?: string
 }>()
 
 const emit = defineEmits<{
@@ -23,6 +28,10 @@ const emit = defineEmits<{
 }>()
 
 const { t } = useI18n()
+
+// A request that is over within 200ms shows nothing, so a quick one doesn't flash; the label goes as soon as it ends.
+const busyDelayed = refDebounced(toRef(props, 'busy'), 200)
+const showBusy = computed(() => props.busy && busyDelayed.value)
 </script>
 
 <template>
@@ -30,6 +39,14 @@ const { t } = useI18n()
     class="flex flex-col items-center border-t border-border-default bg-surface-chrome px-base py-compact"
   >
     <div class="container flex items-center justify-end gap-snug">
+      <p
+        v-if="showBusy && busyLabel"
+        class="inline-flex items-center gap-tight type-control text-content-secondary"
+      >
+        <AppSpinner class="size-4" />
+        {{ busyLabel }}
+      </p>
+
       <button
         v-if="back"
         type="button"

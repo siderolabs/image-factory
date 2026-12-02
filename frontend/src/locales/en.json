@@ -84,6 +84,7 @@
   "customization.bootloader.grub.description": "Legacy hardware support, some virtual machines (uses GRUB).",
   "customization.bootloader.dual_boot.name": "Dual Boot",
   "customization.bootloader.dual_boot.description": "Universal image, includes support for BIOS and UEFI systems.",
+  "final.creating": "Creating schematic...",
   "final.title": "Schematic Ready",
   "final.image": "Your image schematic ID is: {id}",
   "final.first_boot": "First Boot",

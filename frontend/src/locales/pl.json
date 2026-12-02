@@ -84,6 +84,7 @@
   "customization.bootloader.grub.description": "Obsługa starszego sprzętu, niektóre maszyny wirtualne (używa GRUB).",
   "customization.bootloader.dual_boot.name": "Podwójny rozruch",
   "customization.bootloader.dual_boot.description": "Uniwersalny obraz, zawiera obsługę systemów BIOS i UEFI.",
+  "final.creating": "Tworzenie schematu...",
   "final.title": "Schemat gotowy",
   "final.image": "ID Twojego schematu obrazu to: {id}",
   "final.first_boot": "Pierwszy rozruch",

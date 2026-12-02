@@ -84,6 +84,7 @@
   "customization.bootloader.grub.description": "Поддержка устаревшего оборудования, некоторые виртуальные машины (использует GRUB).",
   "customization.bootloader.dual_boot.name": "Двойная загрузка",
   "customization.bootloader.dual_boot.description": "Универсальный образ, включает поддержку систем BIOS и UEFI.",
+  "final.creating": "Создание образа...",
   "final.title": "Образ готов",
   "final.image": "Идентификатор вашего образа: {id}",
   "final.first_boot": "Первый запуск",

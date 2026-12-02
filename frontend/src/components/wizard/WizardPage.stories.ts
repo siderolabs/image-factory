@@ -3,7 +3,7 @@
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
 import { vanillaSchematic } from '@mocks/fixtures'
-import { apiError } from '@mocks/msw/helpers'
+import { apiError, apiPending } from '@mocks/msw/helpers'
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
 
 import WizardPage from './WizardPage.vue'
@@ -14,6 +14,7 @@ const meta: Meta<typeof WizardPage> = {
   parameters: {
     layout: 'fullscreen',
   },
+  decorators: [() => ({ template: '<div class="h-screen"><story/></div>' })],
 }
 
 export default meta
@@ -57,7 +58,33 @@ export const Customization: Story = {
   },
 }
 
-/** With every choice made, the wizard creates the schematic, then links to it. */
+/** Next on the customization step creates the schematic, and the step waits on it. */
+export const Creating: Story = {
+  parameters: Customization.parameters,
+  beforeEach({ msw }) {
+    msw.use(apiPending('post', '/schematics'))
+  },
+  play: async ({ canvas, userEvent }) => {
+    // The router reaches the story's route after the first render, so wait for the step before going on from it.
+    await canvas.findByRole('heading', { name: 'Customization' })
+    await userEvent.click(await canvas.findByRole('button', { name: 'Next' }))
+  },
+}
+
+/** A schematic that can't be created leaves the customization step as it was, to change and try again. */
+export const CustomizationCreateError: Story = {
+  parameters: Customization.parameters,
+  beforeEach({ msw }) {
+    msw.use(apiError('post', '/schematics', 400, 'invalid extension "siderolabs/gvisor"'))
+  },
+  play: async ({ canvas, userEvent }) => {
+    // The router reaches the story's route after the first render, so wait for the step before going on from it.
+    await canvas.findByRole('heading', { name: 'Customization' })
+    await userEvent.click(await canvas.findByRole('button', { name: 'Next' }))
+  },
+}
+
+/** A final step reached without a schematic, such as from the browser history, creates it itself. */
 export const Final: Story = {
   parameters: {
     route:
@@ -72,7 +99,7 @@ export const SchematicLink: Story = {
   },
 }
 
-export const CreateError: Story = {
+export const FinalCreateError: Story = {
   parameters: Final.parameters,
   beforeEach({ msw }) {
     msw.use(apiError('post', '/schematics', 400, 'invalid extension "siderolabs/gvisor"'))

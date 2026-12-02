@@ -84,6 +84,7 @@
   "customization.bootloader.grub.description": "Prise en charge du matériel ancien, certaines machines virtuelles (utilise GRUB).",
   "customization.bootloader.dual_boot.name": "Double démarrage",
   "customization.bootloader.dual_boot.description": "Image universelle, comprend la prise en charge des systèmes BIOS et UEFI.",
+  "final.creating": "Création du schéma...",
   "final.title": "Schéma prêt",
   "final.image": "L'identifiant de votre schéma d'image est : {id}",
   "final.first_boot": "Premier démarrage",
