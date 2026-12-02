@@ -287,7 +287,8 @@ watch(
     <WizardFooter
       v-if="!restoring && !creating"
       :back="!!(restoreError || createError) || step !== 'target'"
-      :next="stepComponent?.canNext"
+      :next="step !== 'final' && !restoreError"
+      :next-disabled="!stepComponent?.canNext"
       :busy="createPending"
       :busy-label="t('final.creating')"
       @back="back"

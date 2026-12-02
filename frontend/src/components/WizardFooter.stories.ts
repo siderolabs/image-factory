@@ -29,6 +29,13 @@ export const NextOnly: Story = {
   },
 }
 
+/** A step that has nothing to go on with yet, such as before a choice is made, keeps Next in place. */
+export const NextDisabled: Story = {
+  args: {
+    nextDisabled: true,
+  },
+}
+
 /** The final step has nothing to go on to. */
 export const BackOnly: Story = {
   args: {

@@ -5,6 +5,7 @@
 import { vanillaSchematic } from '@mocks/fixtures'
 import { apiError, apiPending } from '@mocks/msw/helpers'
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { expect, waitFor } from 'storybook/test'
 
 import WizardPage from './WizardPage.vue'
 
@@ -67,7 +68,12 @@ export const Creating: Story = {
   play: async ({ canvas, userEvent }) => {
     // The router reaches the story's route after the first render, so wait for the step before going on from it.
     await canvas.findByRole('heading', { name: 'Customization' })
-    await userEvent.click(await canvas.findByRole('button', { name: 'Next' }))
+
+    // Next is disabled until the step has loaded.
+    const next = await canvas.findByRole('button', { name: 'Next' })
+
+    await waitFor(() => expect(next).toBeEnabled())
+    await userEvent.click(next)
   },
 }
 
@@ -80,7 +86,12 @@ export const CustomizationCreateError: Story = {
   play: async ({ canvas, userEvent }) => {
     // The router reaches the story's route after the first render, so wait for the step before going on from it.
     await canvas.findByRole('heading', { name: 'Customization' })
-    await userEvent.click(await canvas.findByRole('button', { name: 'Next' }))
+
+    // Next is disabled until the step has loaded.
+    const next = await canvas.findByRole('button', { name: 'Next' })
+
+    await waitFor(() => expect(next).toBeEnabled())
+    await userEvent.click(next)
   },
 }
 
