@@ -17,7 +17,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/siderolabs/image-factory/internal/artifacts"
 	"github.com/siderolabs/image-factory/internal/downloads"
 	httpapi "github.com/siderolabs/image-factory/internal/frontend/http/api"
 	"github.com/siderolabs/image-factory/internal/frontend/http/transport"
@@ -47,12 +46,6 @@ func (storedSchematics) Get(_ context.Context, id string) (*schematicpkg.Schemat
 	}, nil
 }
 
-type talosctlTuples struct{}
-
-func (talosctlTuples) GetTalosctlTuples(context.Context, string) ([]artifacts.TalosctlTuple, error) {
-	return []artifacts.TalosctlTuple{{OS: "linux", Arch: "amd64"}}, nil
-}
-
 type username string
 
 func (u username) UsernameFromContext(context.Context) (string, bool) {
@@ -60,7 +53,7 @@ func (u username) UsernameFromContext(context.Context) (string, bool) {
 }
 
 func newDownloadsHandler(usernames httpapi.UsernameSource) *httpapi.DownloadsHandler {
-	return httpapi.NewDownloadsHandler(storedSchematics{}, talosctlTuples{}, usernames, downloads.Links{
+	return httpapi.NewDownloadsHandler(storedSchematics{}, usernames, downloads.Links{
 		ExternalURL:    &url.URL{Scheme: "https", Host: "factory.example.com"},
 		ExternalPXEURL: &url.URL{Scheme: "https", Host: "factory.example.com"},
 	})
@@ -99,7 +92,6 @@ func TestDownloadsHandlerAssets(t *testing.T) {
 	assets := decode[downloads.Assets](t, response)
 	require.NotEmpty(t, assets.BootAssets)
 	assert.Equal(t, "factory.example.com/metal-installer/known:v1.13.0", assets.InstallerImage)
-	assert.Equal(t, []downloads.Talosctl{{Name: "talosctl-linux-amd64", URL: "https://factory.example.com/talosctl/v1.13.0/talosctl-linux-amd64"}}, assets.Talosctl)
 
 	for _, asset := range assets.BootAssets {
 		if asset.Kind == downloads.AssetPXE {

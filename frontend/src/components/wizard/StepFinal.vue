@@ -14,6 +14,7 @@ import {
   featuresQuery,
   platformsQuery,
   schematicQuery,
+  talosctlQuery,
 } from '@/api/queries'
 import AppSpinner from '@/components/AppSpinner.vue'
 import CodeBlock from '@/components/CodeBlock.vue'
@@ -76,6 +77,18 @@ const {
     secureBoot: props.secureBoot,
   }),
 )
+
+// talosctl is listed with the parts of a regular boot image only. Listing it can be slow, so it doesn't hold up the
+// rest of the page.
+const showTalosctl = computed(
+  () =>
+    props.target === 'metal' && !props.secureBoot && !!features.value?.includes('TalosctlDownload'),
+)
+const {
+  data: talosctl,
+  isLoading: talosctlLoading,
+  error: talosctlError,
+} = useQuery(() => ({ ...talosctlQuery(props.version), enabled: showTalosctl.value }))
 
 const loading = computed(() =>
   [schematicLoading, featuresLoading, platformsLoading, boardsLoading, assetsLoading].some(
@@ -316,16 +329,23 @@ const v = computed(() => `v${props.version}`)
               :target="target"
               :version="version"
             />
-            <!-- talosctl is listed with the parts of a regular boot image only. -->
-            <template v-if="!secureBoot && assets.talosctl.length">
+            <template v-if="showTalosctl && (talosctlLoading || talosctlError || talosctl?.length)">
               <dt class="mt-compact font-semibold text-content-emphasis">
                 {{ t('final.extra.talosctl') }}
               </dt>
-              <dd v-for="binary in assets.talosctl" :key="binary.url" class="mt-micro ps-base">
-                <a :href="binary.url" class="font-medium text-accent-text underline">
-                  {{ binary.url }}
-                </a>
+              <dd v-if="talosctlLoading" class="mt-micro ps-base">
+                <AppSpinner class="size-5" />
               </dd>
+              <dd v-else-if="talosctlError" class="mt-micro ps-base">
+                <ErrorNote :message="talosctlError.message" />
+              </dd>
+              <template v-else>
+                <dd v-for="url in talosctl" :key="url" class="mt-micro ps-base">
+                  <a :href="url" class="font-medium text-accent-text underline">
+                    {{ url }}
+                  </a>
+                </dd>
+              </template>
             </template>
           </dl>
         </template>

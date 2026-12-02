@@ -13,7 +13,6 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
-	"github.com/siderolabs/image-factory/internal/artifacts"
 	"github.com/siderolabs/image-factory/internal/downloads"
 )
 
@@ -46,10 +45,6 @@ func TestAssetsMetal(t *testing.T) {
 		Target:      downloads.TargetMetal,
 		Arch:        "amd64",
 		Username:    "alice",
-		TalosctlTuples: []artifacts.TalosctlTuple{
-			{OS: "linux", Arch: "amd64"},
-			{OS: "darwin", Arch: "arm64"},
-		},
 	})
 	require.NoError(t, err)
 
@@ -59,10 +54,6 @@ func TestAssetsMetal(t *testing.T) {
 
 	assert.Equal(t, []string{"kernel", "cmdline", "initramfs", "uki"}, kinds(assets.ExtraAssets))
 	assert.Equal(t, "factory.example.com/metal-installer/"+schematicID+":v1.13.0", assets.InstallerImage)
-	assert.Equal(t, []downloads.Talosctl{
-		{Name: "talosctl-darwin-arm64", URL: "https://factory.example.com/talosctl/v1.13.0/talosctl-darwin-arm64"},
-		{Name: "talosctl-linux-amd64", URL: "https://factory.example.com/talosctl/v1.13.0/talosctl-linux-amd64"},
-	}, assets.Talosctl)
 
 	// Without Enterprise, no checksums, signatures, SBOM, VEX or scans.
 	for _, asset := range append(assets.BootAssets, assets.ExtraAssets...) {

@@ -652,6 +652,7 @@ An unknown schematic is `404`, and an invalid combination of query parameters is
 An asset's `kind` is one of `disk-image`, `iso`, `pxe`, `board-image`, `kernel`, `cmdline`, `initramfs` or `uki`, and disk images carry a `format` where the platform offers several.
 With authentication enabled, PXE script URLs carry a `user:<password>@` placeholder, as iPXE cannot send credentials otherwise.
 On Enterprise builds, assets other than PXE scripts carry `checksums` and a sigstore `signature`, and the response adds the `sbom`, `vex` and vulnerability `scan` URLs for versions that publish them.
+`talosctl` binaries are not listed here: use [`GET /talosctl/:version`](#get-talosctlversion).
 
 ```json
 {
@@ -662,9 +663,6 @@ On Enterprise builds, assets other than PXE scripts carry `checksums` and a sigs
   ],
   "extraAssets": [
     {"kind": "kernel", "secureBoot": false, "url": "https://factory.talos.dev/image/<id>/v1.13.0/kernel-amd64"}
-  ],
-  "talosctl": [
-    {"name": "talosctl-linux-amd64", "url": "https://factory.talos.dev/talosctl/v1.13.0/talosctl-linux-amd64"}
   ],
   "installerImage": "factory.talos.dev/metal-installer/<id>:v1.13.0"
 }

@@ -82,6 +82,14 @@ export function schematicQuery(id: string) {
   })
 }
 
+/** The talosctl download URLs of a Talos version. Listing them can mean fetching the release, so it can be slow. */
+export function talosctlQuery(version: string) {
+  return staticQueryOptions({
+    queryKey: ['talosctl', version],
+    queryFn: () => api.GET('/talosctl/{version}', { params: { path: { version } } }),
+  })
+}
+
 /** What to download a schematic's assets for. */
 export interface AssetsFor {
   schematic: string

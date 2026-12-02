@@ -142,7 +142,6 @@ func NewFrontend(
 	frontend.talosVersionAPI = applicationapi.NewTalosVersionHandler()
 	frontend.downloadsAPI = applicationapi.NewDownloadsHandler(
 		schematicService,
-		artifactsManager,
 		opts.AuthProvider,
 		downloads.Links{
 			ExternalURL:    opts.ExternalURL,

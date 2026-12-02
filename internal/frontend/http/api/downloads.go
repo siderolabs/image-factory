@@ -12,16 +12,9 @@ import (
 	"github.com/julienschmidt/httprouter"
 	"github.com/siderolabs/gen/xerrors"
 
-	"github.com/siderolabs/image-factory/internal/artifacts"
 	"github.com/siderolabs/image-factory/internal/downloads"
 	"github.com/siderolabs/image-factory/internal/frontend/http/transport"
-	"github.com/siderolabs/image-factory/internal/talosversion"
 )
-
-// TalosctlSource lists the talosctl binaries of a Talos version.
-type TalosctlSource interface {
-	GetTalosctlTuples(ctx context.Context, version string) ([]artifacts.TalosctlTuple, error)
-}
 
 // UsernameSource reports the authenticated user of a request.
 type UsernameSource interface {
@@ -31,16 +24,14 @@ type UsernameSource interface {
 // DownloadsHandler serves the downloads of a schematic.
 type DownloadsHandler struct {
 	schematics SchematicService
-	talosctl   TalosctlSource
 	usernames  UsernameSource
 	links      downloads.Links
 }
 
 // NewDownloadsHandler creates the downloads HTTP adapter. usernames may be nil when authentication is disabled.
-func NewDownloadsHandler(schematics SchematicService, talosctl TalosctlSource, usernames UsernameSource, links downloads.Links) *DownloadsHandler {
+func NewDownloadsHandler(schematics SchematicService, usernames UsernameSource, links downloads.Links) *DownloadsHandler {
 	return &DownloadsHandler{
 		schematics: schematics,
-		talosctl:   talosctl,
 		usernames:  usernames,
 		links:      links,
 	}
@@ -81,12 +72,6 @@ func (handler *DownloadsHandler) Assets(ctx context.Context, writer http.Respons
 
 	if handler.usernames != nil {
 		req.Username, _ = handler.usernames.UsernameFromContext(ctx)
-	}
-
-	if talosversion.FeaturesFor(version).Has(talosversion.FeatureTalosctlDownload) {
-		if req.TalosctlTuples, err = handler.talosctl.GetTalosctlTuples(ctx, version.String()); err != nil {
-			return err
-		}
 	}
 
 	assets, err := handler.links.Assets(req)

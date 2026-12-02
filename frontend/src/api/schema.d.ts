@@ -446,7 +446,7 @@ export interface paths {
     }
     /**
      * List the downloads of a schematic
-     * @description Lists the boot assets, their parts, talosctl binaries, installer image and, on Enterprise, the SBOM, VEX and vulnerability scan of a schematic, for one Talos version, target and architecture.
+     * @description Lists the boot assets, their parts, installer image and, on Enterprise, the SBOM, VEX and vulnerability scan of a schematic, for one Talos version, target and architecture. talosctl binaries are listed by `GET /talosctl/{version}`.
      */
     get: operations['listSchematicAssets']
     put?: never
@@ -1338,21 +1338,12 @@ export interface components {
        */
       signature?: string
     }
-    /** @description A downloadable talosctl binary. */
-    TalosctlBinary: {
-      /** @example talosctl-linux-amd64 */
-      name: string
-      /** Format: uri */
-      url: string
-    }
     /** @description Downloads of a schematic for one Talos version, target and architecture. */
     SchematicAssets: {
       /** @description Assets that boot the machine, in the order the platform prefers them. */
       bootAssets: components['schemas']['Asset'][]
       /** @description Individual parts of the boot assets, listed for bare metal only. */
       extraAssets: components['schemas']['Asset'][]
-      /** @description talosctl binaries for the version, if the factory serves them. */
-      talosctl: components['schemas']['TalosctlBinary'][]
       /** @description Installer image reference, to install and upgrade Talos with the schematic. */
       installerImage: string
       /**

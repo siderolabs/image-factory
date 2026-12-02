@@ -25,7 +25,7 @@ watchEffect(() => applyTheme(theme.value))
   <div class="flex h-dvh flex-col">
     <AppHeader />
 
-    <div class="grow overflow-auto">
+    <div class="relative grow overflow-auto">
       <RouterView />
     </div>
   </div>

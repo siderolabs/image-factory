@@ -19,6 +19,7 @@ import {
   platforms,
   scanReport,
   schematicAssets,
+  talosctlDownloads,
   tokenActors,
   vanillaSchematic,
   versions,
@@ -96,6 +97,10 @@ export function apiHandlers(): HttpHandler[] {
           }),
         )
       },
+    ),
+
+    http.get<{ version: string }>(apiPath('/talosctl/{version}'), ({ params }) =>
+      HttpResponse.json<string[]>(talosctlDownloads(params.version.replace(/^v/, ''))),
     ),
 
     http.get(apiPath('/scans/{schematic}/{version}/{arch}/{report}'), () =>

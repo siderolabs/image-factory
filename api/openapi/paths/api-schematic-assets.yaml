@@ -13,8 +13,9 @@ get:
   - sessionCookie: []
   summary: List the downloads of a schematic
   description: >-
-    Lists the boot assets, their parts, talosctl binaries, installer image and, on Enterprise, the SBOM, VEX
-    and vulnerability scan of a schematic, for one Talos version, target and architecture.
+    Lists the boot assets, their parts, installer image and, on Enterprise, the SBOM, VEX and vulnerability
+    scan of a schematic, for one Talos version, target and architecture. talosctl binaries are listed by
+    `GET /talosctl/{version}`.
   parameters:
   - name: target
     in: query

@@ -314,6 +314,13 @@ export const scanReport: ScanReport = {
   ],
 }
 
+/** The talosctl download URLs of a Talos version, given without the leading `v`. */
+export function talosctlDownloads(version: string): string[] {
+  return ['darwin-amd64', 'darwin-arm64', 'linux-amd64', 'linux-arm64', 'windows-amd64.exe'].map(
+    (tuple) => `${location.origin}/talosctl/v${version}/talosctl-${tuple}`,
+  )
+}
+
 /** What the assets of a schematic are requested for, from the query of the request. */
 export interface AssetsRequest {
   schematic: string
@@ -403,9 +410,6 @@ export function schematicAssets(
   return {
     bootAssets,
     extraAssets,
-    talosctl: ['darwin-amd64', 'darwin-arm64', 'linux-amd64', 'linux-arm64', 'windows-amd64.exe']
-      .map((tuple) => `talosctl-${tuple}`)
-      .map((name) => ({ name, url: `${origin}/talosctl/${version}/${name}` })),
     installerImage: `${location.host}/${installer}/${req.schematic}:${version}`,
     ...(enterprise && {
       sbom: `${origin}/spdx/${req.schematic}/${version}/${req.arch}`,

@@ -570,7 +570,7 @@ VersionFeature:
 SchematicAssets:
   type: object
   description: Downloads of a schematic for one Talos version, target and architecture.
-  required: [bootAssets, extraAssets, talosctl, installerImage]
+  required: [bootAssets, extraAssets, installerImage]
   properties:
     bootAssets:
       type: array
@@ -582,11 +582,6 @@ SchematicAssets:
       description: Individual parts of the boot assets, listed for bare metal only.
       items:
         $ref: "#/Asset"
-    talosctl:
-      type: array
-      description: talosctl binaries for the version, if the factory serves them.
-      items:
-        $ref: "#/TalosctlBinary"
     installerImage:
       type: string
       description: Installer image reference, to install and upgrade Talos with the schematic.
@@ -638,18 +633,6 @@ Asset:
       type: string
       format: uri
       description: Sigstore bundle URL. Enterprise only, and not for PXE scripts.
-TalosctlBinary:
-  type: object
-  description: A downloadable talosctl binary.
-  required: [name, url]
-  properties:
-    name:
-      type: string
-      examples:
-        - talosctl-linux-amd64
-    url:
-      type: string
-      format: uri
 APITokenActor:
   type: object
   description: An actor profile that API tokens can be issued for.

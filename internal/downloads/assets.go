@@ -51,12 +51,6 @@ type Checksums struct {
 	SHA512 string `json:"sha512"`
 }
 
-// Talosctl is one downloadable talosctl binary.
-type Talosctl struct {
-	Name string `json:"name"`
-	URL  string `json:"url"`
-}
-
 // Assets are the downloads of a schematic for one Talos version, target and architecture.
 type Assets struct {
 	// InstallerImage installs and upgrades Talos with the schematic.
@@ -69,8 +63,6 @@ type Assets struct {
 	BootAssets []Asset `json:"bootAssets"`
 	// ExtraAssets are the boot assets' individual parts, for bare metal only.
 	ExtraAssets []Asset `json:"extraAssets"`
-	// Talosctl are the talosctl binaries for the version, if the factory serves them.
-	Talosctl []Talosctl `json:"talosctl"`
 }
 
 // Request selects the assets of a schematic.
@@ -83,10 +75,9 @@ type Request struct {
 	Board string
 	Arch  string
 	// Username is shown in PXE URLs, which need credentials embedded when authentication is enabled.
-	Username       string
-	TalosctlTuples []artifacts.TalosctlTuple
-	Version        semver.Version
-	SecureBoot     bool
+	Username   string
+	Version    semver.Version
+	SecureBoot bool
 }
 
 // Links builds the download links of a factory.
@@ -123,7 +114,6 @@ func (links Links) Assets(req Request) (Assets, error) {
 	result := Assets{
 		BootAssets:     bootAssets,
 		ExtraAssets:    extraAssets,
-		Talosctl:       b.talosctl(),
 		InstallerImage: links.installerImage(req, b.version),
 	}
 
@@ -284,27 +274,6 @@ func (b builder) image(kind AssetKind, format, path string) Asset {
 	}
 
 	return asset
-}
-
-func (b builder) talosctl() []Talosctl {
-	binaries := []Talosctl{}
-
-	if !b.features.Has(talosversion.FeatureTalosctlDownload) {
-		return binaries
-	}
-
-	for _, tuple := range b.req.TalosctlTuples {
-		name := fmt.Sprintf("talosctl-%s-%s%s", tuple.OS, tuple.Arch, tuple.Ext)
-
-		binaries = append(binaries, Talosctl{
-			Name: name,
-			URL:  b.links.ExternalURL.JoinPath("talosctl", b.version, name).String(),
-		})
-	}
-
-	slices.SortFunc(binaries, func(a, b Talosctl) int { return strings.Compare(a.Name, b.Name) })
-
-	return binaries
 }
 
 func (links Links) installerImage(req Request, version string) string {

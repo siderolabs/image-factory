@@ -67,6 +67,13 @@ export const Loading: Story = {
   },
 }
 
+/** The talosctl binaries come from their own request, which can take a while; the rest of the page doesn't wait. */
+export const TalosctlLoading: Story = {
+  beforeEach({ msw }) {
+    msw.use(apiPending('get', '/talosctl/{version}'))
+  },
+}
+
 export const Error: Story = {
   beforeEach({ msw }) {
     msw.use(
