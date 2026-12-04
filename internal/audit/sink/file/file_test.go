@@ -60,9 +60,21 @@ func TestSinkRotatesBySize(t *testing.T) {
 
 	require.NoError(t, sink.Close())
 
-	entries, err := os.ReadDir(dir)
-	require.NoError(t, err)
-	assert.Greater(t, len(entries), 1, "rotation should have produced backup files")
+	// Wait for lumberjack's background compression goroutine to finish before t.TempDir() cleanup.
+	require.Eventually(t, func() bool {
+		entries, err := os.ReadDir(dir)
+		if err != nil || len(entries) <= 1 {
+			return false
+		}
+
+		for _, entry := range entries {
+			if entry.Name() != "audit.log" && !strings.HasSuffix(entry.Name(), ".gz") {
+				return false
+			}
+		}
+
+		return true
+	}, 5*time.Second, 10*time.Millisecond, "rotation should have produced compressed backup files")
 }
 
 func readLines(t *testing.T, path string) []string {
