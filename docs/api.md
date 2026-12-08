@@ -872,6 +872,7 @@ Images are forwarded as-is, keeping their original signatures.
 * `installer-base`
 * `installer`
 * `imager`
+* `talos`
 * `extensions`
 * `overlays`
 * `talosctl-all`

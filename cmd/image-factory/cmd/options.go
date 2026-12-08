@@ -634,6 +634,9 @@ type ComponentsOptions struct {
 	// Imager is the image builder used by the factory.
 	Imager string `koanf:"imager"`
 
+	// Talos is the Talos container image.
+	Talos string `koanf:"talos"`
+
 	// ExtensionManifest is the image manifest for extensions.
 	ExtensionManifest string `koanf:"extensionManifest"`
 
@@ -657,6 +660,7 @@ func (c ComponentsOptions) ImageMap() map[string]registry.ProxyImage {
 		"installer-base": {Repository: c.InstallerBase},
 		"installer":      {Repository: c.Installer},
 		"imager":         {Repository: c.Imager},
+		"talos":          {Repository: c.Talos},
 		"extensions":     {Repository: c.ExtensionManifest},
 		"overlays":       {Repository: c.OverlayManifest},
 		"talosctl-all":   {Repository: c.Talosctl},
@@ -1017,6 +1021,7 @@ var DefaultOptions = Options{
 				InstallerBase:     "siderolabs/installer-base",
 				Installer:         "siderolabs/installer",
 				Imager:            "siderolabs/imager",
+				Talos:             "siderolabs/talos",
 				ExtensionManifest: "siderolabs/extensions",
 				OverlayManifest:   "siderolabs/overlays",
 				Talosctl:          "siderolabs/talosctl-all",

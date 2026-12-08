@@ -691,6 +691,15 @@ Imager is the image builder used by the factory.
 
 ---
 
+### `artifacts.core.components.talos`
+
+- **Type:** `string`
+- **Env:** `ARTIFACTS_CORE_COMPONENTS_TALOS`
+
+Talos is the Talos container image.
+
+---
+
 ### `artifacts.core.components.extensionManifest`
 
 - **Type:** `string`
@@ -1569,6 +1578,7 @@ artifacts:
             installer: siderolabs/installer
             installerBase: siderolabs/installer-base
             overlayManifest: siderolabs/overlays
+            talos: siderolabs/talos
             talosVexData: ""
             talosctl: siderolabs/talosctl-all
         insecure: false
@@ -1745,6 +1755,7 @@ IF_ARTIFACTS_CORE_COMPONENTS_IMAGER=siderolabs/imager
 IF_ARTIFACTS_CORE_COMPONENTS_INSTALLER=siderolabs/installer
 IF_ARTIFACTS_CORE_COMPONENTS_INSTALLERBASE=siderolabs/installer-base
 IF_ARTIFACTS_CORE_COMPONENTS_OVERLAYMANIFEST=siderolabs/overlays
+IF_ARTIFACTS_CORE_COMPONENTS_TALOS=siderolabs/talos
 IF_ARTIFACTS_CORE_COMPONENTS_TALOSCTL=siderolabs/talosctl-all
 IF_ARTIFACTS_CORE_COMPONENTS_TALOSVEXDATA=
 IF_ARTIFACTS_CORE_INSECURE=false

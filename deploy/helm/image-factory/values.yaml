@@ -52,6 +52,8 @@ config:
         # installerBase: siderolabs/installer-base
         ## Image manifest for overlays
         # overlayManifest: siderolabs/overlays
+        ## Talos container image
+        # talos: siderolabs/talos
         ## Image containing the Talos CLI tool
         # talosctl: siderolabs/talosctl-all
         ## Image containing Talos VEX data (Enterprise only)
