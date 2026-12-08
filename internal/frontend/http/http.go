@@ -140,7 +140,7 @@ func NewFrontend(
 		artifacts.NewTalosctlService(artifactsManager),
 		opts.ExternalURL,
 	)
-	frontend.talosVersionAPI = applicationapi.NewTalosVersionHandler()
+	frontend.talosVersionAPI = applicationapi.NewTalosVersionHandler(opts.ScannerEnabled)
 	frontend.downloadsAPI = applicationapi.NewDownloadsHandler(
 		schematicService,
 		opts.AuthProvider,

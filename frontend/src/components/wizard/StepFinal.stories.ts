@@ -2,9 +2,10 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
-import { vanillaSchematic } from '@mocks/fixtures'
-import { apiError, apiPending } from '@mocks/msw/helpers'
+import { schematicAssets, vanillaSchematic } from '@mocks/fixtures'
+import { apiError, apiPath, apiPending } from '@mocks/msw/helpers'
 import type { Meta, StoryObj } from '@storybook/vue3-vite'
+import { http, HttpResponse } from 'msw'
 
 import StepFinal from './StepFinal.vue'
 
@@ -58,6 +59,23 @@ export const SingleBoardComputer: Story = {
 export const Enterprise: Story = {
   parameters: {
     config: { enterprise: true },
+  },
+}
+
+/** An Enterprise factory with the vulnerability scanner turned off leaves the scan out. */
+export const EnterpriseScanDisabled: Story = {
+  parameters: {
+    config: { enterprise: true },
+  },
+  beforeEach({ args, msw }) {
+    msw.use(
+      http.get(apiPath('/api/schematics/{schematic}/{version}/assets'), () =>
+        HttpResponse.json({
+          ...schematicAssets({ ...args, schematic: args.schematicId }),
+          scan: undefined,
+        }),
+      ),
+    )
   },
 }
 

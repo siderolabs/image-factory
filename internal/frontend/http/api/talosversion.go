@@ -21,11 +21,14 @@ import (
 )
 
 // TalosVersionHandler serves what a Talos version supports.
-type TalosVersionHandler struct{}
+type TalosVersionHandler struct {
+	scannerEnabled bool
+}
 
-// NewTalosVersionHandler creates the Talos version HTTP adapter.
-func NewTalosVersionHandler() *TalosVersionHandler {
-	return &TalosVersionHandler{}
+// NewTalosVersionHandler creates the Talos version HTTP adapter. scannerEnabled reports whether the
+// vulnerability scanner is running, which adds the VulnerabilityScan feature to versions with VEX.
+func NewTalosVersionHandler(scannerEnabled bool) *TalosVersionHandler {
+	return &TalosVersionHandler{scannerEnabled: scannerEnabled}
 }
 
 type platformResponse struct {
@@ -99,7 +102,13 @@ func (handler *TalosVersionHandler) Features(_ context.Context, writer http.Resp
 		return err
 	}
 
-	return writeJSON(writer, talosversion.FeaturesFor(version))
+	features := talosversion.FeaturesFor(version)
+
+	if handler.scannerEnabled && features.Has(talosversion.FeatureVEX) {
+		features = append(features, talosversion.FeatureVulnerabilityScan)
+	}
+
+	return writeJSON(writer, features)
 }
 
 func parseTalosVersion(versionTag string) (semver.Version, error) {

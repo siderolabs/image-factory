@@ -613,6 +613,7 @@ Returns the single-board computers that the specified Talos Linux version suppor
 Access: `public`.
 
 Returns the names of the version-dependent features of Talos Linux and of the factory that the specified version has.
+`VulnerabilityScan` is listed only on Enterprise with the vulnerability scanner enabled, for versions with `VEX`.
 New features may be added, so clients should ignore names they don't know.
 
 ```json
@@ -624,6 +625,7 @@ New features may be added, so clients should ignore names they don't know.
   "LocalTestCluster",
   "SBOM",
   "VEX",
+  "VulnerabilityScan",
   "ProductionGuide",
   "TroubleshootingGuide"
 ]

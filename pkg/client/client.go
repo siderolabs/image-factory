@@ -183,6 +183,18 @@ func (c *Client) ExtensionsVersions(ctx context.Context, talosVersion string) ([
 	return versions, nil
 }
 
+// Features returns the names of the features the factory has for a Talos version, such as
+// "VulnerabilityScan" when the factory serves vulnerability scans for it.
+func (c *Client) Features(ctx context.Context, talosVersion string) ([]string, error) {
+	var features []string
+
+	if err := c.do(ctx, http.MethodGet, fmt.Sprintf("/api/version/%s/features", talosVersion), &features); err != nil {
+		return nil, err
+	}
+
+	return features, nil
+}
+
 // TalosctlList gets the list of talosctl download URLs for a Talos version.
 func (c *Client) TalosctlList(ctx context.Context, talosVersion string) ([]string, error) {
 	var urls []string

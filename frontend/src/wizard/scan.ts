@@ -2,6 +2,8 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at http://mozilla.org/MPL/2.0/.
 
+import { addMilliseconds, isAfter, isValid, milliseconds, parseISO } from 'date-fns'
+
 /** A vulnerability, as grype's JSON report describes it; only the fields the UI shows. */
 export interface Vulnerability {
   id?: string
@@ -40,13 +42,13 @@ export interface ScanReport {
 export function databaseBuildDate(built?: string): Date | undefined {
   if (!built) return undefined
 
-  const date = new Date(built)
-  return Number.isNaN(date.getTime()) ? undefined : date
+  const date = parseISO(built)
+  return isValid(date) ? date : undefined
 }
 
 /** More than five elapsed 24-hour days since the database was built. */
 export function isDatabaseStale(built: Date, now = Date.now()): boolean {
-  return Number.isFinite(built.getTime()) && now - built.getTime() > 5 * 24 * 60 * 60 * 1000
+  return isAfter(now, addMilliseconds(built, milliseconds({ days: 5 })))
 }
 
 /** The severities, most severe first. */

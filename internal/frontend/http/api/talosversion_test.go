@@ -20,7 +20,7 @@ import (
 func TestTalosVersionHandler(t *testing.T) {
 	t.Parallel()
 
-	handler := httpapi.NewTalosVersionHandler()
+	handler := httpapi.NewTalosVersionHandler(false)
 	version := httprouter.Params{{Key: "version", Value: "v1.13.0"}}
 
 	response, err := serve(t, handler.Platforms, "/api/version/v1.13.0/platforms", version)
@@ -51,7 +51,28 @@ func TestTalosVersionHandler(t *testing.T) {
 
 	features := decode[talosversion.Features](t, response)
 	assert.True(t, features.Has(talosversion.FeatureSBOM))
+	assert.False(t, features.Has(talosversion.FeatureVulnerabilityScan))
 
 	_, err = serve(t, handler.Features, "/api/version/latest/features", httprouter.Params{{Key: "version", Value: "latest"}})
 	require.True(t, xerrors.TagIs[transport.InvalidRequestTag](err), err)
+}
+
+func TestTalosVersionHandlerVulnerabilityScan(t *testing.T) {
+	t.Parallel()
+
+	handler := httpapi.NewTalosVersionHandler(true)
+
+	for _, tc := range []struct {
+		version string
+		want    bool
+	}{
+		{version: "v1.13.0", want: true},
+		{version: "v1.12.0", want: false}, // no VEX, so no scans
+	} {
+		response, err := serve(t, handler.Features, "/api/version/"+tc.version+"/features", httprouter.Params{{Key: "version", Value: tc.version}})
+		require.NoError(t, err)
+
+		features := decode[talosversion.Features](t, response)
+		assert.Equal(t, tc.want, features.Has(talosversion.FeatureVulnerabilityScan), tc.version)
+	}
 }

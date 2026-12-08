@@ -1423,6 +1423,8 @@ export interface components {
      *     - `LocalTestCluster`: `talosctl cluster create` can boot a local cluster with a schematic.
      *     - `SBOM`: an SBOM is published for the version's images.
      *     - `VEX`: The version supports VEX data and vulnerability scans.
+     *     - `VulnerabilityScan`: the factory serves vulnerability scans for the version; reported only on Enterprise
+     *       with the scanner enabled.
      *     - `ProductionGuide`: a production guide is documented for the version.
      *     - `TroubleshootingGuide`: a troubleshooting guide is documented for the version.
      * @enum {string}
@@ -1435,6 +1437,7 @@ export interface components {
       | 'LocalTestCluster'
       | 'SBOM'
       | 'VEX'
+      | 'VulnerabilityScan'
       | 'ProductionGuide'
       | 'TroubleshootingGuide'
     /** @description Version-dependent features of Talos and of the factory, by name. */

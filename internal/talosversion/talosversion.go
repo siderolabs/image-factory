@@ -44,6 +44,9 @@ const (
 	FeatureProductionGuide
 	// FeatureTroubleshootingGuide means a troubleshooting guide is documented for the version.
 	FeatureTroubleshootingGuide
+	// FeatureVulnerabilityScan means the factory serves vulnerability scans for the version. It depends on the
+	// factory's configuration as well as the version, so FeaturesFor never reports it.
+	FeatureVulnerabilityScan
 )
 
 // Features are the features a Talos version has.

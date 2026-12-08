@@ -7,11 +7,11 @@ import (
 	"strings"
 )
 
-const _FeatureName = "SecureBootBootloaderSelectionEmbeddedConfigTalosctlDownloadLocalTestClusterSBOMVEXProductionGuideTroubleshootingGuide"
+const _FeatureName = "SecureBootBootloaderSelectionEmbeddedConfigTalosctlDownloadLocalTestClusterSBOMVEXProductionGuideTroubleshootingGuideVulnerabilityScan"
 
-var _FeatureIndex = [...]uint8{0, 10, 29, 43, 59, 75, 79, 82, 97, 117}
+var _FeatureIndex = [...]uint8{0, 10, 29, 43, 59, 75, 79, 82, 97, 117, 134}
 
-const _FeatureLowerName = "securebootbootloaderselectionembeddedconfigtalosctldownloadlocaltestclustersbomvexproductionguidetroubleshootingguide"
+const _FeatureLowerName = "securebootbootloaderselectionembeddedconfigtalosctldownloadlocaltestclustersbomvexproductionguidetroubleshootingguidevulnerabilityscan"
 
 func (i Feature) String() string {
 	if i < 0 || i >= Feature(len(_FeatureIndex)-1) {
@@ -33,32 +33,35 @@ func _FeatureNoOp() {
 	_ = x[FeatureVEX-(6)]
 	_ = x[FeatureProductionGuide-(7)]
 	_ = x[FeatureTroubleshootingGuide-(8)]
+	_ = x[FeatureVulnerabilityScan-(9)]
 }
 
-var _FeatureValues = []Feature{FeatureSecureBoot, FeatureBootloaderSelection, FeatureEmbeddedConfig, FeatureTalosctlDownload, FeatureLocalTestCluster, FeatureSBOM, FeatureVEX, FeatureProductionGuide, FeatureTroubleshootingGuide}
+var _FeatureValues = []Feature{FeatureSecureBoot, FeatureBootloaderSelection, FeatureEmbeddedConfig, FeatureTalosctlDownload, FeatureLocalTestCluster, FeatureSBOM, FeatureVEX, FeatureProductionGuide, FeatureTroubleshootingGuide, FeatureVulnerabilityScan}
 
 var _FeatureNameToValueMap = map[string]Feature{
-	_FeatureName[0:10]:   FeatureSecureBoot,
-	_FeatureName[10:29]:  FeatureBootloaderSelection,
-	_FeatureName[29:43]:  FeatureEmbeddedConfig,
-	_FeatureName[43:59]:  FeatureTalosctlDownload,
-	_FeatureName[59:75]:  FeatureLocalTestCluster,
-	_FeatureName[75:79]:  FeatureSBOM,
-	_FeatureName[79:82]:  FeatureVEX,
-	_FeatureName[82:97]:  FeatureProductionGuide,
-	_FeatureName[97:117]: FeatureTroubleshootingGuide,
+	_FeatureName[0:10]:    FeatureSecureBoot,
+	_FeatureName[10:29]:   FeatureBootloaderSelection,
+	_FeatureName[29:43]:   FeatureEmbeddedConfig,
+	_FeatureName[43:59]:   FeatureTalosctlDownload,
+	_FeatureName[59:75]:   FeatureLocalTestCluster,
+	_FeatureName[75:79]:   FeatureSBOM,
+	_FeatureName[79:82]:   FeatureVEX,
+	_FeatureName[82:97]:   FeatureProductionGuide,
+	_FeatureName[97:117]:  FeatureTroubleshootingGuide,
+	_FeatureName[117:134]: FeatureVulnerabilityScan,
 }
 
 var _FeatureLowerNameToValueMap = map[string]Feature{
-	_FeatureLowerName[0:10]:   FeatureSecureBoot,
-	_FeatureLowerName[10:29]:  FeatureBootloaderSelection,
-	_FeatureLowerName[29:43]:  FeatureEmbeddedConfig,
-	_FeatureLowerName[43:59]:  FeatureTalosctlDownload,
-	_FeatureLowerName[59:75]:  FeatureLocalTestCluster,
-	_FeatureLowerName[75:79]:  FeatureSBOM,
-	_FeatureLowerName[79:82]:  FeatureVEX,
-	_FeatureLowerName[82:97]:  FeatureProductionGuide,
-	_FeatureLowerName[97:117]: FeatureTroubleshootingGuide,
+	_FeatureLowerName[0:10]:    FeatureSecureBoot,
+	_FeatureLowerName[10:29]:   FeatureBootloaderSelection,
+	_FeatureLowerName[29:43]:   FeatureEmbeddedConfig,
+	_FeatureLowerName[43:59]:   FeatureTalosctlDownload,
+	_FeatureLowerName[59:75]:   FeatureLocalTestCluster,
+	_FeatureLowerName[75:79]:   FeatureSBOM,
+	_FeatureLowerName[79:82]:   FeatureVEX,
+	_FeatureLowerName[82:97]:   FeatureProductionGuide,
+	_FeatureLowerName[97:117]:  FeatureTroubleshootingGuide,
+	_FeatureLowerName[117:134]: FeatureVulnerabilityScan,
 }
 
 var _FeatureNames = []string{
@@ -71,6 +74,7 @@ var _FeatureNames = []string{
 	_FeatureName[79:82],
 	_FeatureName[82:97],
 	_FeatureName[97:117],
+	_FeatureName[117:134],
 }
 
 // FeatureString retrieves an enum value from the enum constants string name.

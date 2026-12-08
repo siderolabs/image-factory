@@ -42,16 +42,6 @@ export const NoVulnerabilities: Story = {
   },
 }
 
-/** Outside Enterprise, there's no scan, and the summary tells where to get one. */
-export const NotEnterprise: Story = {
-  args: {
-    scan: undefined,
-  },
-  parameters: {
-    config: { enterprise: false },
-  },
-}
-
 export const Loading: Story = {
   beforeEach({ msw }) {
     msw.use(apiPending('get', '/scans/{schematic}/{version}/{arch}/{report}'))

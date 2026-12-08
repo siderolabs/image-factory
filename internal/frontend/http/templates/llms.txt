@@ -86,7 +86,7 @@ List the cloud platforms and single-board computers a version supports. Platform
 
 ### GET /api/version/:version/features
 
-Names of the version-dependent features the version has: `SecureBoot`, `BootloaderSelection`, `EmbeddedConfig`, `TalosctlDownload`, `LocalTestCluster`, `SBOM`, `VEX`, `ProductionGuide`, `TroubleshootingGuide`. Clients should ignore names they don't know.
+Names of the version-dependent features the version has: `SecureBoot`, `BootloaderSelection`, `EmbeddedConfig`, `TalosctlDownload`, `LocalTestCluster`, `SBOM`, `VEX`, `VulnerabilityScan` (Enterprise with the scanner enabled), `ProductionGuide`, `TroubleshootingGuide`. Clients should ignore names they don't know.
 
 ### GET /api/schematics/:schematic/:version/assets
 

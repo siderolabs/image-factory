@@ -113,10 +113,32 @@ const v = computed(() => `v${props.version}`)
     <AppSpinner v-if="loading" class="size-8" />
     <ErrorNote v-else-if="error" :message="error" />
     <template v-else-if="assets && features">
-      <!-- ScanSummary has two root nodes, so the wrapper carries the spacing. -->
-      <div v-if="features.includes('VEX') && (!config.enterprise || assets.scan)" class="mb-base">
-        <ScanSummary :scan="assets.scan" />
-      </div>
+      <template v-if="features.includes('VEX')">
+        <!-- ScanSummary has two root nodes, so the wrapper carries the spacing. -->
+        <div v-if="assets.scan" class="mb-base">
+          <ScanSummary :scan="assets.scan" />
+        </div>
+        <section
+          v-else-if="!config.enterprise"
+          class="mb-base rounded-base border border-border-default bg-surface-inset p-compact type-body"
+        >
+          <h2 class="mb-tight type-section-title">{{ t('final.scan.title') }}</h2>
+          <p>
+            <Translation scope="global" keypath="final.scan.enterprise_text">
+              <template #link>
+                <a
+                  :href="enterpriseDocsURL"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="underline"
+                >
+                  {{ t('final.enterprise.learn_more') }}
+                </a>
+              </template>
+            </Translation>
+          </p>
+        </section>
+      </template>
 
       <h1 class="mb-snug type-section-title text-content-emphasis">{{ t('final.title') }}</h1>
       <div class="mb-base type-body">

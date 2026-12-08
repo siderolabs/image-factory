@@ -7,12 +7,10 @@ file, You can obtain one at http://mozilla.org/MPL/2.0/.
 import { useQuery } from '@tanstack/vue-query'
 import { onKeyStroke, useScrollLock } from '@vueuse/core'
 import { computed, ref, watchEffect } from 'vue'
-import { Translation, useI18n } from 'vue-i18n'
+import { useI18n } from 'vue-i18n'
 
 import { scanReportQuery } from '@/api/queries'
 import AppIcon from '@/components/AppIcon.vue'
-import { config } from '@/config'
-import { enterpriseDocsURL } from '@/lib/docs'
 import { formatDateTime } from '@/lib/time'
 import {
   bestURL,
@@ -27,8 +25,8 @@ import {
 } from '@/wizard/scan'
 
 const { scan } = defineProps<{
-  /** Base URL of the vulnerability scan reports; unset outside Enterprise. */
-  scan?: string
+  /** Base URL of the vulnerability scan reports. */
+  scan: string
 }>()
 
 const { t } = useI18n()
@@ -36,26 +34,17 @@ const { t } = useI18n()
 const severityLabel = (severity: Severity) => t(`final.scan.severity.${severity.toLowerCase()}`)
 
 const reports = computed(() => {
-  const base = scan?.replace(/\/$/, '')
+  const base = scan.replace(/\/$/, '')
 
-  return base
-    ? {
-        json: `${base}/report.json`,
-        sarif: `${base}/report.sarif`,
-        cdx: `${base}/report.cdx`,
-        table: `${base}/report.table`,
-      }
-    : undefined
+  return {
+    json: `${base}/report.json`,
+    sarif: `${base}/report.sarif`,
+    cdx: `${base}/report.cdx`,
+    table: `${base}/report.table`,
+  }
 })
 
-const {
-  data: report,
-  isLoading,
-  error,
-} = useQuery(() => ({
-  ...scanReportQuery(reports.value?.json ?? ''),
-  enabled: !!reports.value,
-}))
+const { data: report, isLoading, error } = useQuery(() => scanReportQuery(reports.value.json))
 
 const bySeverity = computed(() => {
   const groups = new Map<Severity, Match[]>()
@@ -100,63 +89,49 @@ watchEffect(() => (scrollLocked.value = !!shown.value))
 <template>
   <section class="rounded-base border border-border-default bg-surface-inset p-compact type-body">
     <h2 class="mb-tight type-section-title">{{ t('final.scan.title') }}</h2>
-    <template v-if="config.enterprise && reports">
-      <p v-if="isLoading" class="mb-tight text-content-default">
-        {{ t('final.scan.loading') }}
+    <p v-if="isLoading" class="mb-tight text-content-default">
+      {{ t('final.scan.loading') }}
+    </p>
+    <p v-else-if="error" class="status-glyph status-failed mb-tight type-body text-content-default">
+      {{ t('final.scan.error', { error: error.message }) }}
+    </p>
+    <div v-else class="mb-tight">
+      <p class="mb-tight">
+        {{ t('final.scan.summary', total) }}
+      </p>
+      <p v-if="databaseBuilt" class="mb-tight type-meta text-content-secondary">
+        {{ t('final.scan.database_built', { date: formatDateTime(databaseBuilt) }) }}
       </p>
       <p
-        v-else-if="error"
-        class="status-glyph status-failed mb-tight type-body text-content-default"
+        v-if="databaseBuilt && isDatabaseStale(databaseBuilt)"
+        role="status"
+        class="status-glyph status-warning mb-tight type-body text-content-default"
       >
-        {{ t('final.scan.error', { error: error.message }) }}
+        {{ t('final.scan.database_stale') }}
       </p>
-      <div v-else class="mb-tight">
-        <p class="mb-tight">
-          {{ t('final.scan.summary', total) }}
-        </p>
-        <p v-if="databaseBuilt" class="mb-tight type-meta text-content-secondary">
-          {{ t('final.scan.database_built', { date: formatDateTime(databaseBuilt) }) }}
-        </p>
-        <p
-          v-if="databaseBuilt && isDatabaseStale(databaseBuilt)"
-          role="status"
-          class="status-glyph status-warning mb-tight type-body text-content-default"
-        >
-          {{ t('final.scan.database_stale') }}
-        </p>
-        <ul class="mb-tight flex flex-wrap gap-snug">
-          <template v-for="severity in severities" :key="severity">
-            <li v-if="bySeverity.get(severity)?.length">
-              <button
-                type="button"
-                class="inline-flex cursor-pointer items-center gap-micro rounded-sm border border-border-default bg-surface-card px-tight py-micro type-control text-content-default hover:bg-surface-hover"
-                :title="t('final.scan.view_severity', { severity: severityLabel(severity) })"
-                @click="shown = severity"
-              >
-                <span class="size-2 rounded-pill" :class="dots[severity]"></span>
-                <AppIcon name="search" class="mr-micro inline-block h-3 w-3" />
-                {{ severityLabel(severity) }}: {{ bySeverity.get(severity)?.length }}
-              </button>
-            </li>
-          </template>
-        </ul>
-      </div>
-      <p class="type-meta">
-        {{ t('final.scan.download') }}
-        <a class="ml-micro underline" :href="reports.json">JSON</a>
-        <a class="ml-micro underline" :href="reports.sarif">SARIF</a>
-        <a class="ml-micro underline" :href="reports.cdx">CycloneDX</a>
-        <a class="ml-micro underline" :href="reports.table">{{ t('final.scan.report_table') }}</a>
-      </p>
-    </template>
-    <p v-else>
-      <Translation scope="global" keypath="final.scan.enterprise_text">
-        <template #link>
-          <a :href="enterpriseDocsURL" target="_blank" rel="noopener noreferrer" class="underline">
-            {{ t('final.enterprise.learn_more') }}
-          </a>
+      <ul class="mb-tight flex flex-wrap gap-snug">
+        <template v-for="severity in severities" :key="severity">
+          <li v-if="bySeverity.get(severity)?.length">
+            <button
+              type="button"
+              class="inline-flex cursor-pointer items-center gap-micro rounded-sm border border-border-default bg-surface-card px-tight py-micro type-control text-content-default hover:bg-surface-hover"
+              :title="t('final.scan.view_severity', { severity: severityLabel(severity) })"
+              @click="shown = severity"
+            >
+              <span class="size-2 rounded-pill" :class="dots[severity]"></span>
+              <AppIcon name="search" class="mr-micro inline-block h-3 w-3" />
+              {{ severityLabel(severity) }}: {{ bySeverity.get(severity)?.length }}
+            </button>
+          </li>
         </template>
-      </Translation>
+      </ul>
+    </div>
+    <p class="type-meta">
+      {{ t('final.scan.download') }}
+      <a class="ml-micro underline" :href="reports.json">JSON</a>
+      <a class="ml-micro underline" :href="reports.sarif">SARIF</a>
+      <a class="ml-micro underline" :href="reports.cdx">CycloneDX</a>
+      <a class="ml-micro underline" :href="reports.table">{{ t('final.scan.report_table') }}</a>
     </p>
   </section>
 
