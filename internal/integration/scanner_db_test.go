@@ -56,13 +56,12 @@ type grypeDBMirror struct {
 	dir string
 }
 
-// newGrypeDBMirror starts a mirror serving a database whose sole provider is
-// named providerID.
+// newGrypeDBMirror starts an empty mirror. publish installs a database with one provider.
 //
 // The provider name is the assertable payload: it travels into the scan report
 // as descriptor.db.providers, so a report proves which database produced it
 // without needing a synthetic vulnerability to match a real package.
-func newGrypeDBMirror(t *testing.T, providerID string) *grypeDBMirror {
+func newGrypeDBMirror(t *testing.T) *grypeDBMirror {
 	t.Helper()
 
 	dir := t.TempDir()
@@ -75,8 +74,6 @@ func newGrypeDBMirror(t *testing.T, providerID string) *grypeDBMirror {
 	m.Server = httptest.NewServer(mux)
 	t.Cleanup(m.Close)
 
-	m.publish(t, providerID)
-
 	return m
 }
 
@@ -84,34 +81,36 @@ func newGrypeDBMirror(t *testing.T, providerID string) *grypeDBMirror {
 // what a scheduled refresh will pick up.
 //
 // Returns the build timestamp the curator will report for it.
-func (m *grypeDBMirror) publish(t *testing.T, providerID string) time.Time {
+func (m *grypeDBMirror) publish(t *testing.T, providerID string, built time.Time) time.Time {
 	t.Helper()
 
 	staging := t.TempDir()
 
-	// keep every publish in its own second so the curator sees a newer build.
-	for !time.Now().UTC().Truncate(time.Second).After(m.lastBuilt) {
-		time.Sleep(100 * time.Millisecond)
-	}
+	built = built.UTC().Truncate(time.Second)
+	require.True(t, built.After(m.lastBuilt))
 
 	writer, err := v6.NewWriter(v6.Config{DBDirPath: staging})
 	require.NoError(t, err)
-
-	captured := time.Now().UTC().Truncate(time.Second)
 
 	require.NoError(t, writer.AddProvider(v6.Provider{
 		ID:           providerID,
 		Version:      "1",
 		Processor:    "image-factory-integration",
-		DateCaptured: &captured,
+		DateCaptured: &built,
 		InputDigest:  "sha256:" + providerID,
 	}))
 
-	// SetDBMetadata stamps the build timestamp from the wall clock, rounded to the
-	// second, and the curator only installs a candidate that is strictly newer
-	// than what it already has.
 	require.NoError(t, writer.SetDBMetadata())
 	require.NoError(t, writer.Close())
+
+	// Grype's writer stamps the current time. Set the build date before
+	// archiving so the database, checksum and mirror listing agree.
+	db, err := v6.NewLowLevelDB(filepath.Join(staging, v6.VulnerabilityDBFileName), false, true, false)
+	require.NoError(t, err)
+	require.NoError(t, db.Model(&v6.DBMetadata{}).Where("1 = 1").Update("build_timestamp", built).Error)
+	sqlDB, err := db.DB()
+	require.NoError(t, err)
+	require.NoError(t, sqlDB.Close())
 
 	require.NoError(t, createGrypeArchive(staging))
 
@@ -225,7 +224,8 @@ func providerIDsOf(t *testing.T, provider vulnerability.Provider) []string {
 // contract and the checksum all belong to Grype, and a dependency bump can move
 // them. Asserting them here means the rotation test's failure is about rotation.
 func testGrypeDBMirror(t *testing.T) {
-	mirror := newGrypeDBMirror(t, "mirror-first")
+	mirror := newGrypeDBMirror(t)
+	mirror.publish(t, "mirror-first", time.Now().Add(-time.Hour))
 	dbRootDir := t.TempDir()
 
 	provider, status := loadFromMirror(t, mirror, dbRootDir)
@@ -238,7 +238,7 @@ func testGrypeDBMirror(t *testing.T) {
 
 	// the curator installs a candidate only when it is newer than what it has, so
 	// this also covers the mirror keeping its builds monotonic.
-	published := mirror.publish(t, "mirror-second")
+	published := mirror.publish(t, "mirror-second", time.Now())
 	require.True(t, published.After(first), "published=%s first=%s", published, first)
 
 	// Close before reopening. Grype serves a reader opened alongside a live one the
@@ -352,7 +352,8 @@ func testScannerDBRotation(t *testing.T, options cmd.Options) {
 		t.Skip("scanner is an enterprise feature")
 	}
 
-	mirror := newGrypeDBMirror(t, rotationProviderBefore)
+	mirror := newGrypeDBMirror(t)
+	imported := mirror.publish(t, rotationProviderBefore, time.Now().Add(-8*24*time.Hour))
 
 	// the update fires at a minute boundary, so the lead is the truncation plus
 	// whatever is left of the current minute.
@@ -368,6 +369,7 @@ func testScannerDBRotation(t *testing.T, options cmd.Options) {
 	defer resumeReload()
 
 	options.Enterprise.Scanner.DatabaseURL = databaseURL
+	options.Enterprise.Scanner.DatabaseMaxAge = 30 * 24 * time.Hour
 	options.Enterprise.Scanner.DatabaseUpdateAt = updateAt.Format("15:04")
 
 	// keep the synthetic database out of the shared installation directory, which
@@ -402,11 +404,11 @@ func testScannerDBRotation(t *testing.T, options cmd.Options) {
 
 	before := reportDB(ctx, t, baseURL, schematicID)
 	assert.Equal(t, []string{rotationProviderBefore}, before.providerIDs())
-	require.False(t, before.Status.Built.IsZero())
+	require.True(t, before.Status.Built.Equal(imported))
 
 	// Publish the second database only now: until this point a refresh could only
 	// reinstall the first one, so the report above cannot have raced it.
-	built := mirror.publish(t, rotationProviderAfter)
+	built := mirror.publish(t, rotationProviderAfter, imported.Add(24*time.Hour))
 	require.True(t, built.After(before.Status.Built),
 		"the published database must be newer than the loaded one, or the curator will not install it")
 

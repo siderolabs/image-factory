@@ -83,6 +83,7 @@ type Options struct {
 	DatabaseUpdateAt string
 	DatabaseRootDir  string
 	MetricsNamespace string
+	DatabaseMaxAge   time.Duration
 	CacheTTL         time.Duration
 	Capacity         uint64
 }
@@ -174,6 +175,8 @@ func dbConfig(opts Options) (distribution.Config, installation.Config) {
 	}
 
 	instConfig := installation.DefaultConfig(clio.Identification{Name: scannerID})
+	instConfig.MaxAllowedBuiltAge = opts.DatabaseMaxAge
+	instConfig.ValidateAge = opts.DatabaseMaxAge != 0
 
 	instConfig.DBRootDir = opts.DatabaseRootDir
 	if instConfig.DBRootDir == "" {

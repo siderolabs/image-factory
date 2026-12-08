@@ -116,8 +116,16 @@ tests:
         enterprise:
           scanner:
             databaseURL: https://mirror.example.com/grype
+            databaseMaxAge: 720h
+            enabled: false
             cacheTTL: 30m
     asserts:
+      - matchRegex:
+          path: data["config.yaml"]
+          pattern: "databaseMaxAge: 720h"
+      - matchRegex:
+          path: data["config.yaml"]
+          pattern: "(?s)scanner:.*enabled: false"
       - matchRegex:
           path: data["config.yaml"]
           pattern: "databaseURL: https://mirror.example.com/grype"

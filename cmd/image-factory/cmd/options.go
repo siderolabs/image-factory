@@ -65,6 +65,10 @@ func (o *Options) Validate() error {
 		return fmt.Errorf("audit.mode must be one of %v, got %q", auditModeOptions, o.Audit.Mode)
 	}
 
+	if o.Enterprise.Scanner.Enabled && o.Enterprise.Scanner.DatabaseMaxAge < 0 {
+		return errors.New("enterprise.scanner.databaseMaxAge must not be negative")
+	}
+
 	return o.Authentication.validate()
 }
 
@@ -877,14 +881,14 @@ type EnterpriseOptions struct {
 	// ExtraExtensions contains configuration for extra (custom) extensions.
 	ExtraExtensions ExtraExtensionsOptions `koanf:"extraExtensions"`
 
-	// Scanner contains configuration for the vulnerability scanner.
-	Scanner ScannerOptions `koanf:"scanner"`
-
 	// SPDX contains configuration for SPDX document generation.
 	SPDX SPDXOptions `koanf:"spdx"`
 
 	// VEX contains configuration for VEX data fetching.
 	VEX VEXOptions `koanf:"vex"`
+
+	// Scanner contains configuration for the vulnerability scanner.
+	Scanner ScannerOptions `koanf:"scanner"`
 }
 
 // ExtraExtensionsOptions configures custom extensions offered alongside the official ones.
@@ -930,6 +934,15 @@ type ScannerOptions struct {
 
 	// Cache contains configuration for caching vulnerability scan results.
 	Cache LRUCacheOptions `koanf:"cache"`
+
+	// DatabaseMaxAge is the maximum age of the Grype vulnerability database.
+	// Defaults to 120h (five days).
+	// Zero disables age validation, allowing stale databases (for example in air-gapped deployments).
+	DatabaseMaxAge time.Duration `koanf:"databaseMaxAge"`
+
+	// Enabled controls whether the vulnerability scanner runs.
+	// Defaults to true.
+	Enabled bool `koanf:"enabled"`
 }
 
 // LRUCacheOptions configures caching of vulnerability scan results.
@@ -1071,6 +1084,8 @@ var DefaultOptions = Options{
 			},
 		},
 		Scanner: ScannerOptions{
+			Enabled:          true,
+			DatabaseMaxAge:   120 * time.Hour,
 			DatabaseURL:      "https://grype.anchore.io/databases",
 			DatabaseUpdateAt: "07:00",
 			DatabaseRootDir:  "/var/lib/grype",

@@ -125,6 +125,8 @@
   "final.scan.download": "Скачать отчёт:",
   "final.scan.error": "Не удалось загрузить отчёт сканирования: {error}",
   "final.scan.summary": "{n} уязвимость после исключения VEX | {n} уязвимости после исключения VEX | {n} уязвимостей после исключения VEX",
+  "final.scan.database_built": "Дата создания базы данных: {date}",
+  "final.scan.database_stale": "Базе данных уязвимостей более 5 дней; результаты сканирования могут быть устаревшими.",
   "final.scan.view_severity": "Нажмите, чтобы увидеть уязвимости с уровнем «{severity}»",
   "final.scan.severity.critical": "Критический",
   "final.scan.severity.high": "Высокий",

@@ -55,7 +55,7 @@ type Checksums struct {
 type Assets struct {
 	// InstallerImage installs and upgrades Talos with the schematic.
 	InstallerImage string `json:"installerImage"`
-	// SBOM, VEX and Scan are only set on Enterprise builds, for versions that publish them.
+	// SBOM and VEX are only set on Enterprise builds; Scan also requires an enabled scanner.
 	SBOM string `json:"sbom,omitempty"`
 	VEX  string `json:"vex,omitempty"`
 	Scan string `json:"scan,omitempty"`
@@ -84,8 +84,10 @@ type Request struct {
 type Links struct {
 	ExternalURL    *url.URL
 	ExternalPXEURL *url.URL
-	// Enterprise builds publish checksums, signatures, SBOMs, VEX and vulnerability scans.
+	// Enterprise builds publish checksums, signatures, SBOMs and VEX.
 	Enterprise bool
+	// ScannerEnabled advertises vulnerability scans only when the scanner endpoint is running.
+	ScannerEnabled bool
 }
 
 // Assets returns the downloads of a schematic. It fails only on an invalid request.
@@ -124,7 +126,9 @@ func (links Links) Assets(req Request) (Assets, error) {
 
 		if b.features.Has(talosversion.FeatureVEX) {
 			result.VEX = links.ExternalURL.JoinPath("vex", b.version, "vex.json").String()
-			result.Scan = links.ExternalURL.JoinPath("scans", req.SchematicID, b.version, req.Arch).String()
+			if links.ScannerEnabled {
+				result.Scan = links.ExternalURL.JoinPath("scans", req.SchematicID, b.version, req.Arch).String()
+			}
 		}
 	}
 

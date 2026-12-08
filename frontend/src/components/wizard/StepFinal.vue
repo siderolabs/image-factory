@@ -114,7 +114,7 @@ const v = computed(() => `v${props.version}`)
     <ErrorNote v-else-if="error" :message="error" />
     <template v-else-if="assets && features">
       <!-- ScanSummary has two root nodes, so the wrapper carries the spacing. -->
-      <div v-if="features.includes('VEX')" class="mb-base">
+      <div v-if="features.includes('VEX') && (!config.enterprise || assets.scan)" class="mb-base">
         <ScanSummary :scan="assets.scan" />
       </div>
 

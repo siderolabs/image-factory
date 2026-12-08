@@ -221,6 +221,11 @@ config:
   # enterprise:
     ## Scanner configuration for vulnerability scanning of base images and built artifacts
     # scanner:
+      ## Enable the vulnerability scanner endpoint (default: true).
+      # enabled: true
+      ## Maximum allowed age of the Grype vulnerability database (default: 120h).
+      ## Set to 0 to allow older databases in air-gapped deployments.
+      # databaseMaxAge: 120h
       ## Cache configuration for the scan results
       # cache:
         ## Capacity of the scanner cache (number of entries)

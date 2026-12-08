@@ -94,6 +94,7 @@ func NewScannerFrontend(ctx context.Context, eg *errgroup.Group, logger *zap.Log
 		VEXSource:        opts.VEXSource,
 		SPDXSource:       opts.SPDXSource,
 		DatabaseURL:      opts.DatabaseURL,
+		DatabaseMaxAge:   opts.DatabaseMaxAge,
 		DatabaseUpdateAt: opts.DatabaseUpdateAt,
 		DatabaseRootDir:  opts.DatabaseRootDir,
 		MetricsNamespace: opts.MetricsNamespace,

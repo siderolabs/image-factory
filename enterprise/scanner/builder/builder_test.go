@@ -10,10 +10,32 @@ package builder //nolint:testpackage // exercises internal VEX plumbing without 
 import (
 	"context"
 	"testing"
+	"time"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 )
+
+func TestDBConfigAgeLimit(t *testing.T) {
+	t.Parallel()
+
+	for _, tc := range []struct {
+		name     string
+		maxAge   time.Duration
+		validate bool
+	}{
+		{name: "configured limit", maxAge: 120 * time.Hour, validate: true},
+		{name: "zero disables age validation", maxAge: 0, validate: false},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Parallel()
+
+			_, cfg := dbConfig(Options{DatabaseMaxAge: tc.maxAge})
+			assert.Equal(t, tc.maxAge, cfg.MaxAllowedBuiltAge)
+			assert.Equal(t, tc.validate, cfg.ValidateAge)
+		})
+	}
+}
 
 type recordingVEXSource struct {
 	versionTag    string

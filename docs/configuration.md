@@ -1282,71 +1282,6 @@ Insecure allows connections to registries over HTTP or with invalid TLS certific
 
 ---
 
-### `enterprise.scanner`
-
-Scanner contains configuration for the vulnerability scanner.
-
----
-
-### `enterprise.scanner.databaseURL`
-
-- **Type:** `string`
-- **Env:** `ENTERPRISE_SCANNER_DATABASEURL`
-
-DatabaseURL overrides the Grype vulnerability database listing URL.
-Set this to point at a mirror or air-gapped database service.
-
----
-
-### `enterprise.scanner.databaseUpdateAt`
-
-- **Type:** `string`
-- **Env:** `ENTERPRISE_SCANNER_DATABASEUPDATEAT`
-
-DatabaseUpdateAt is the local time of day ("HH:MM") at which the Grype vulnerability database is updated.
-Empty disables the schedule, leaving the database at the build downloaded when the process started.
-
-Scan results depend on the database build, so replicas that started at different times otherwise disagree about the same report.
-Pick a time after the upstream database is published (Anchore publishes daily around 06:40 UTC) so every replica converges on the same build for the rest of the day.
-Times are interpreted in the process timezone (TZ, UTC in the container).
-
----
-
-### `enterprise.scanner.databaseRootDir`
-
-- **Type:** `string`
-- **Env:** `ENTERPRISE_SCANNER_DATABASEROOTDIR`
-
-DatabaseRootDir is where the Grype vulnerability database is installed.
-The Helm chart mounts a volume at the default path, so a persistent volume
-keeps the database (and the scan results it produces) across restarts.
-
----
-
-### `enterprise.scanner.cache`
-
-Cache contains configuration for caching vulnerability scan results.
-
----
-
-### `enterprise.scanner.cache.ttl`
-
-- **Type:** `time.Duration`
-- **Env:** `ENTERPRISE_SCANNER_CACHE_TTL`
-
-TTL is the duration for caching objects.
-
----
-
-### `enterprise.scanner.cache.capacity`
-
-- **Type:** `uint64`
-- **Env:** `ENTERPRISE_SCANNER_CACHE_CAPACITY`
-
-Capacity caps the number of cached objects before LRU eviction.
-
----
-
 ### `enterprise.spdx`
 
 SPDX contains configuration for SPDX document generation.
@@ -1468,6 +1403,92 @@ TTL is the duration for caching objects.
 - **Env:** `ENTERPRISE_VEX_CACHE_CAPACITY`
 
 Capacity caps the number of cached objects before LRU eviction.
+
+---
+
+### `enterprise.scanner`
+
+Scanner contains configuration for the vulnerability scanner.
+
+---
+
+### `enterprise.scanner.databaseURL`
+
+- **Type:** `string`
+- **Env:** `ENTERPRISE_SCANNER_DATABASEURL`
+
+DatabaseURL overrides the Grype vulnerability database listing URL.
+Set this to point at a mirror or air-gapped database service.
+
+---
+
+### `enterprise.scanner.databaseUpdateAt`
+
+- **Type:** `string`
+- **Env:** `ENTERPRISE_SCANNER_DATABASEUPDATEAT`
+
+DatabaseUpdateAt is the local time of day ("HH:MM") at which the Grype vulnerability database is updated.
+Empty disables the schedule, leaving the database at the build downloaded when the process started.
+
+Scan results depend on the database build, so replicas that started at different times otherwise disagree about the same report.
+Pick a time after the upstream database is published (Anchore publishes daily around 06:40 UTC) so every replica converges on the same build for the rest of the day.
+Times are interpreted in the process timezone (TZ, UTC in the container).
+
+---
+
+### `enterprise.scanner.databaseRootDir`
+
+- **Type:** `string`
+- **Env:** `ENTERPRISE_SCANNER_DATABASEROOTDIR`
+
+DatabaseRootDir is where the Grype vulnerability database is installed.
+The Helm chart mounts a volume at the default path, so a persistent volume
+keeps the database (and the scan results it produces) across restarts.
+
+---
+
+### `enterprise.scanner.cache`
+
+Cache contains configuration for caching vulnerability scan results.
+
+---
+
+### `enterprise.scanner.cache.ttl`
+
+- **Type:** `time.Duration`
+- **Env:** `ENTERPRISE_SCANNER_CACHE_TTL`
+
+TTL is the duration for caching objects.
+
+---
+
+### `enterprise.scanner.cache.capacity`
+
+- **Type:** `uint64`
+- **Env:** `ENTERPRISE_SCANNER_CACHE_CAPACITY`
+
+Capacity caps the number of cached objects before LRU eviction.
+
+---
+
+### `enterprise.scanner.databaseMaxAge`
+
+- **Type:** `time.Duration`
+- **Env:** `ENTERPRISE_SCANNER_DATABASEMAXAGE`
+
+DatabaseMaxAge is the maximum age of the Grype vulnerability database.
+Defaults to 120h (five days).
+Zero disables age validation, allowing stale databases (for example in air-gapped deployments).
+
+---
+
+### `enterprise.scanner.enabled`
+
+- **Type:** `bool`
+- **Env:** `ENTERPRISE_SCANNER_ENABLED`
+
+Enabled controls whether the vulnerability scanner runs.
+Defaults to true.
 
 ---
 
@@ -1661,9 +1682,11 @@ enterprise:
         cache:
             capacity: 4096
             ttl: 15m0s
+        databaseMaxAge: 120h0m0s
         databaseRootDir: /var/lib/grype
         databaseURL: https://grype.anchore.io/databases
         databaseUpdateAt: "07:00"
+        enabled: true
     spdx:
         cache:
             insecure: false
@@ -1808,9 +1831,11 @@ IF_ENTERPRISE_EXTRAEXTENSIONS_MANIFEST_REGISTRY=
 IF_ENTERPRISE_EXTRAEXTENSIONS_MANIFEST_REPOSITORY=
 IF_ENTERPRISE_SCANNER_CACHE_CAPACITY=4096
 IF_ENTERPRISE_SCANNER_CACHE_TTL=15m0s
+IF_ENTERPRISE_SCANNER_DATABASEMAXAGE=120h0m0s
 IF_ENTERPRISE_SCANNER_DATABASEROOTDIR=/var/lib/grype
 IF_ENTERPRISE_SCANNER_DATABASEUPDATEAT=07:00
 IF_ENTERPRISE_SCANNER_DATABASEURL=https://grype.anchore.io/databases
+IF_ENTERPRISE_SCANNER_ENABLED=true
 IF_ENTERPRISE_SPDX_CACHE_INSECURE=false
 IF_ENTERPRISE_SPDX_CACHE_NAMESPACE=siderolabs/image-factory
 IF_ENTERPRISE_SPDX_CACHE_REGISTRY=ghcr.io

@@ -125,6 +125,8 @@
   "final.scan.download": "Pobierz raport:",
   "final.scan.error": "Nie udało się pobrać raportu skanowania: {error}",
   "final.scan.summary": "{n} podatność po wykluczeniu VEX | {n} podatności po wykluczeniu VEX | {n} podatności po wykluczeniu VEX",
+  "final.scan.database_built": "Data utworzenia bazy danych: {date}",
+  "final.scan.database_stale": "Baza danych podatności ma więcej niż 5 dni; wyniki skanowania mogą być nieaktualne.",
   "final.scan.view_severity": "Kliknij, aby zobaczyć podatności o poziomie „{severity}”",
   "final.scan.severity.critical": "Krytyczny",
   "final.scan.severity.high": "Wysoki",

@@ -125,6 +125,8 @@
   "final.scan.download": "Télécharger le rapport :",
   "final.scan.error": "Échec du chargement du rapport d'analyse: {error}",
   "final.scan.summary": "{n} vulnérabilité après suppression VEX | {n} vulnérabilités après suppression VEX",
+  "final.scan.database_built": "Base de données créée le : {date}",
+  "final.scan.database_stale": "La base de données des vulnérabilités a plus de 5 jours ; les résultats de l'analyse peuvent être obsolètes.",
   "final.scan.view_severity": "Cliquez pour voir les vulnérabilités de gravité {severity}",
   "final.scan.severity.critical": "Critique",
   "final.scan.severity.high": "Élevée",

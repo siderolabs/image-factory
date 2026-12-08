@@ -520,6 +520,21 @@ func TestOptionsValidate(t *testing.T) {
 	}
 }
 
+func TestScannerRejectsNegativeDatabaseAge(t *testing.T) {
+	t.Parallel()
+
+	opts := cmd.DefaultOptions
+	opts.Enterprise.Scanner.DatabaseMaxAge = -time.Hour
+	assert.ErrorContains(t, opts.Validate(), "enterprise.scanner.databaseMaxAge")
+}
+
+func TestScannerDefaults(t *testing.T) {
+	t.Parallel()
+
+	assert.True(t, cmd.DefaultOptions.Enterprise.Scanner.Enabled)
+	assert.Equal(t, 120*time.Hour, cmd.DefaultOptions.Enterprise.Scanner.DatabaseMaxAge)
+}
+
 func TestTokenEnterpriseOptionsPreservesKeyOrder(t *testing.T) {
 	t.Parallel()
 

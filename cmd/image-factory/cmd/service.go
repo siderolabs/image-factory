@@ -314,23 +314,16 @@ func buildEnterprisePlugins(
 		return nil, nil, nil, fmt.Errorf("failed to initialize VEX frontend: %w", err)
 	}
 
-	scannerFrontend, err := enterprise.NewScannerFrontend(ctx, eg, logger, enterprise.ScannerOptions{
-		VEXSource:        vexSource,
-		SPDXSource:       spdxSource,
-		SchematicFactory: configFactory,
-		AuthProvider:     authProvider,
-		DatabaseURL:      opts.Enterprise.Scanner.DatabaseURL,
-		DatabaseUpdateAt: opts.Enterprise.Scanner.DatabaseUpdateAt,
-		DatabaseRootDir:  opts.Enterprise.Scanner.DatabaseRootDir,
-		MetricsNamespace: opts.Metrics.Namespace,
-		CacheTTL:         opts.Enterprise.Scanner.Cache.TTL,
-		CacheCapacity:    opts.Enterprise.Scanner.Cache.Capacity,
-	})
+	plugins := []enterprise.FrontendPlugin{spdxFrontend, vexFrontend}
+
+	scannerFrontend, err := buildScannerPlugin(ctx, eg, logger, configFactory, authProvider, spdxSource, vexSource, opts)
 	if err != nil {
-		return nil, nil, nil, fmt.Errorf("failed to initialize scanner frontend: %w", err)
+		return nil, nil, nil, err
 	}
 
-	plugins := []enterprise.FrontendPlugin{spdxFrontend, vexFrontend, scannerFrontend}
+	if scannerFrontend != nil {
+		plugins = append(plugins, scannerFrontend)
+	}
 
 	var tokenVerifier enterprise.TokenVerifier
 
@@ -350,6 +343,42 @@ func buildEnterprisePlugins(
 	return plugins, spdxSource, tokenVerifier, nil
 }
 
+// buildScannerPlugin leaves the scanner entirely out of the frontend when disabled:
+// no DB initialization, background workers, readiness checker, metrics or routes.
+func buildScannerPlugin(
+	ctx context.Context,
+	eg *errgroup.Group,
+	logger *zap.Logger,
+	configFactory *schematic.Factory,
+	authProvider enterprise.AuthProvider,
+	spdxSource enterprise.SPDXSource,
+	vexSource enterprise.VEXSource,
+	opts Options,
+) (enterprise.FrontendPlugin, error) {
+	if !opts.Enterprise.Scanner.Enabled {
+		return nil, nil //nolint:nilnil
+	}
+
+	plugin, err := enterprise.NewScannerFrontend(ctx, eg, logger, enterprise.ScannerOptions{
+		VEXSource:        vexSource,
+		SPDXSource:       spdxSource,
+		SchematicFactory: configFactory,
+		AuthProvider:     authProvider,
+		DatabaseURL:      opts.Enterprise.Scanner.DatabaseURL,
+		DatabaseMaxAge:   opts.Enterprise.Scanner.DatabaseMaxAge,
+		DatabaseUpdateAt: opts.Enterprise.Scanner.DatabaseUpdateAt,
+		DatabaseRootDir:  opts.Enterprise.Scanner.DatabaseRootDir,
+		MetricsNamespace: opts.Metrics.Namespace,
+		CacheTTL:         opts.Enterprise.Scanner.Cache.TTL,
+		CacheCapacity:    opts.Enterprise.Scanner.Cache.Capacity,
+	})
+	if err != nil {
+		return nil, fmt.Errorf("failed to initialize scanner frontend: %w", err)
+	}
+
+	return plugin, nil
+}
+
 func buildFrontendOptions(cacheImageSigner signer.Signer, authProvider enterprise.AuthProvider, opts Options) (frontendhttp.Options, error) {
 	var err error
 
@@ -357,6 +386,7 @@ func buildFrontendOptions(cacheImageSigner signer.Signer, authProvider enterpris
 
 	frontendOptions.CacheImageSigner = cacheImageSigner
 	frontendOptions.AuthProvider = authProvider
+	frontendOptions.ScannerEnabled = enterprise.Enabled() && opts.Enterprise.Scanner.Enabled
 
 	frontendOptions.ExternalURL, err = url.Parse(opts.HTTP.ExternalURL)
 	if err != nil {

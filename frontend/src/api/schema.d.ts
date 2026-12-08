@@ -1358,7 +1358,7 @@ export interface components {
       vex?: string
       /**
        * Format: uri
-       * @description Base URL of the vulnerability scan reports. Enterprise only, for versions that publish VEX.
+       * @description Base URL of the vulnerability scan reports. Present when the Enterprise scanner is enabled and the version supports VEX.
        */
       scan?: string
     }
@@ -1422,7 +1422,7 @@ export interface components {
      *     - `TalosctlDownload`: the factory serves talosctl binaries for the version.
      *     - `LocalTestCluster`: `talosctl cluster create` can boot a local cluster with a schematic.
      *     - `SBOM`: an SBOM is published for the version's images.
-     *     - `VEX`: VEX data and vulnerability scans are published for the version.
+     *     - `VEX`: The version supports VEX data and vulnerability scans.
      *     - `ProductionGuide`: a production guide is documented for the version.
      *     - `TroubleshootingGuide`: a troubleshooting guide is documented for the version.
      * @enum {string}

@@ -128,6 +128,7 @@ type ScannerOptions struct {
 	DatabaseUpdateAt string
 	DatabaseRootDir  string
 	MetricsNamespace string
+	DatabaseMaxAge   time.Duration
 	CacheTTL         time.Duration
 	CacheCapacity    uint64
 }

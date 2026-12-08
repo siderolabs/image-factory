@@ -23,6 +23,7 @@ func links(enterprise bool) downloads.Links {
 		ExternalURL:    &url.URL{Scheme: "https", Host: "factory.example.com"},
 		ExternalPXEURL: &url.URL{Scheme: "https", Host: "pxe.factory.example.com"},
 		Enterprise:     enterprise,
+		ScannerEnabled: enterprise,
 	}
 }
 
@@ -97,6 +98,25 @@ func TestAssetsMetalSecureBootEnterprise(t *testing.T) {
 	assert.Equal(t, "https://factory.example.com/spdx/"+schematicID+"/v1.13.0/arm64", assets.SBOM)
 	assert.Equal(t, "https://factory.example.com/vex/v1.13.0/vex.json", assets.VEX)
 	assert.Equal(t, "https://factory.example.com/scans/"+schematicID+"/v1.13.0/arm64", assets.Scan)
+}
+
+func TestAssetsEnterpriseWithoutScanner(t *testing.T) {
+	t.Parallel()
+
+	links := links(true)
+	links.ScannerEnabled = false
+
+	assets, err := links.Assets(downloads.Request{
+		SchematicID: schematicID,
+		Version:     semver.MustParse("1.13.0"),
+		Target:      downloads.TargetMetal,
+		Arch:        "arm64",
+	})
+	require.NoError(t, err)
+	assert.NotEmpty(t, assets.SBOM)
+	assert.NotEmpty(t, assets.VEX)
+	assert.Empty(t, assets.Scan)
+	assert.NotNil(t, assets.BootAssets[0].Checksums)
 }
 
 func TestAssetsCloud(t *testing.T) {

@@ -13,9 +13,12 @@ import { scanReportQuery } from '@/api/queries'
 import AppIcon from '@/components/AppIcon.vue'
 import { config } from '@/config'
 import { enterpriseDocsURL } from '@/lib/docs'
+import { formatDateTime } from '@/lib/time'
 import {
   bestURL,
+  databaseBuildDate,
   fixVersions,
+  isDatabaseStale,
   type Match,
   preferredCVE,
   severities,
@@ -67,6 +70,7 @@ const bySeverity = computed(() => {
 })
 
 const total = computed(() => report.value?.matches?.length ?? 0)
+const databaseBuilt = computed(() => databaseBuildDate(report.value?.descriptor?.db?.status?.built))
 
 const dots: Record<Severity, string> = {
   Critical: 'bg-status-danger-default',
@@ -109,6 +113,16 @@ watchEffect(() => (scrollLocked.value = !!shown.value))
       <div v-else class="mb-tight">
         <p class="mb-tight">
           {{ t('final.scan.summary', total) }}
+        </p>
+        <p v-if="databaseBuilt" class="mb-tight type-meta text-content-secondary">
+          {{ t('final.scan.database_built', { date: formatDateTime(databaseBuilt) }) }}
+        </p>
+        <p
+          v-if="databaseBuilt && isDatabaseStale(databaseBuilt)"
+          role="status"
+          class="status-glyph status-warning mb-tight type-body text-content-default"
+        >
+          {{ t('final.scan.database_stale') }}
         </p>
         <ul class="mb-tight flex flex-wrap gap-snug">
           <template v-for="severity in severities" :key="severity">

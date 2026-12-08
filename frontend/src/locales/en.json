@@ -125,6 +125,8 @@
   "final.scan.download": "Download report:",
   "final.scan.error": "Failed to load scan report: {error}",
   "final.scan.summary": "{n} vulnerability after VEX suppression | {n} vulnerabilities after VEX suppression",
+  "final.scan.database_built": "Database built: {date}",
+  "final.scan.database_stale": "The vulnerability database is more than 5 days old; scan results may be outdated.",
   "final.scan.view_severity": "Click to view {severity} vulnerabilities",
   "final.scan.severity.critical": "Critical",
   "final.scan.severity.high": "High",

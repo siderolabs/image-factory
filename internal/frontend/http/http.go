@@ -86,6 +86,7 @@ type Options struct {
 	RemoteOptions                    []remote.Option
 	RegistryRefreshInterval          time.Duration
 	ProxyInstallerInternalRepository bool
+	ScannerEnabled                   bool
 }
 
 type ImageProxyOptions struct {
@@ -147,6 +148,7 @@ func NewFrontend(
 			ExternalURL:    opts.ExternalURL,
 			ExternalPXEURL: opts.ExternalPXEURL,
 			Enterprise:     enterprise.Enabled(),
+			ScannerEnabled: opts.ScannerEnabled,
 		},
 	)
 	frontend.browserAuth = browserauth.New(opts.AuthProvider)

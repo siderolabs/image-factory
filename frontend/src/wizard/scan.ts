@@ -33,6 +33,20 @@ export interface Match {
 /** grype's JSON report. */
 export interface ScanReport {
   matches?: Match[]
+  descriptor?: { db?: { status?: { built?: string } } }
+}
+
+/** The report's database build timestamp, if it is present and valid. */
+export function databaseBuildDate(built?: string): Date | undefined {
+  if (!built) return undefined
+
+  const date = new Date(built)
+  return Number.isNaN(date.getTime()) ? undefined : date
+}
+
+/** More than five elapsed 24-hour days since the database was built. */
+export function isDatabaseStale(built: Date, now = Date.now()): boolean {
+  return Number.isFinite(built.getTime()) && now - built.getTime() > 5 * 24 * 60 * 60 * 1000
 }
 
 /** The severities, most severe first. */
