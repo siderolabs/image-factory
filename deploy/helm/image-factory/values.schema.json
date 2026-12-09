@@ -16,7 +16,7 @@
       "type": "object",
       "properties": {
         "existingSecret": {
-          "description": "Name of an existing Secret containing an \"htpasswd\" data key (bcrypt hashes only).",
+          "description": "Name of an existing Secret containing an \"htpasswd\" data key (bcrypt hashes only). Example: kubectl create secret generic my-htpasswd --from-file=htpasswd=./users.htpasswd",
           "type": "string"
         },
         "htpasswd": {
@@ -30,7 +30,7 @@
       "type": "object",
       "properties": {
         "existingSecret": {
-          "description": "Name of an existing Secret containing the ECDSA private key. IMPORTANT: The existing secret MUST contain a data key named exactly \"cache-signing.key\". If your secret uses a different key, Image Factory will not find the file.",
+          "description": "Name of an existing Secret containing the ECDSA private key. IMPORTANT: The existing secret MUST contain a data key named exactly \"cache-signing.key\". If your secret uses a different key, Image Factory will not find the file. Example creation: kubectl create secret generic image-factory-cache-signing-key --from-file=cache-signing.key=./signing-key.key",
           "type": "string"
         },
         "key": {

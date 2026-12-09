@@ -8,7 +8,7 @@ A Helm chart to deploy Sidero Image Factory on a Kubernetes cluster
 
 ## Maintainers
 
-| Name | Email | Url |
+| Name | Email | URL |
 | ---- | ------ | --- |
 | Sidero Labs |  | <https://www.siderolabs.com> |
 

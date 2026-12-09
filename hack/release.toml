@@ -5,47 +5,47 @@ project_name = "image-factory"
 github_repo = "siderolabs/image-factory"
 match_deps = "^github.com/(siderolabs/[a-zA-Z0-9-]+)$"
 
-previous = "v1.7.2"
+previous = "v1.8.0"
 pre_release = false
 
 [notes]
 
+    [notes.byte_ranges]
+        title = "Byte Range Requests"
+        description = """\
+Image assets that are built on demand or streamed from S3 support single byte range requests (`206 Partial Content`).
+This allows HTTP importers that need ranges, such as KubeVirt CDI via nbdkit, to pull images straight from the factory.
+Multiple or malformed ranges are answered with the whole asset (`200`).
+"""
+
+    [notes.proxy]
+        title = "Extension and Overlay Image Proxy"
+        description = """\
+Extension and overlay images are proxied through the factory registry by digest.
+Clients can point a `ghcr.io` registry mirror at the factory instead of pulling from GitHub.
+An image is proxied only after the extension or overlay list for a Talos version that references it has been loaded by the factory.
+
+The Talos container image is now part of the proxied component images, configurable with `artifacts.core.components.talos`.
+"""
+
+    [notes.scanner]
+        title = "Configurable Enterprise Scanner"
+        description = """\
+Enterprise only: the vulnerability scanner can be disabled with `enterprise.scanner.enabled: false`; SBOM and VEX remain available.
+The vulnerability database age limit (five days by default) is configurable with `enterprise.scanner.databaseMaxAge`, or `0s` to accept a database of any age.
+The scan summary shows the database build date.
+"""
+
     [notes.ui]
-        title = "New UI"
+        title = "UI Improvements"
         description = """\
-The browser UI has been rewritten as a Vue single-page app and replaces the server-rendered UI.
-It follows the Sidero design system, and is served with a Content-Security-Policy header.
-
-The Enterprise Auth0 landing, login error and logout pages are part of the new UI as well.
-"""
-
-    [notes.vex]
-        title = "VEX Annotations"
-        description = """\
-Enterprise only: scan results are annotated with VEX comments.
-Raw JSON statements carry the annotation, and the UI shows it next to the upstream CVE description.
-
-The `talos-vex-data` image is proxied through the registry frontend on Enterprise builds.
-Other builds answer `402 Payment Required` for it, and a factory without a `talosVexData` repository configured answers `404`.
-"""
-
-    [notes.http_statuses]
-        title = "HTTP Status Fixes"
-        description = """\
-Several error paths now return the correct HTTP status instead of `500` or `401`:
-
-* A stored API token that cannot be checked because the token storage is unavailable is answered with `503`, so clients can retry, instead of `401`.
-* A `403` from the token storage registry is treated as a failed read, not as a missing token or an empty token list.
-* An installer tag that is not a valid version, or an unknown file under `/talosctl/<version>/`, is answered with `404`.
-* `/secureboot/signing-cert.pem` is answered with `404` on a factory without Secure Boot.
-* An invalid Talos version in the extensions and overlays endpoints is answered with `400`.
-
-A failed fetch of the Secure Boot signing certificate from a remote signer is no longer cached until restart; the next request retries it.
+* The wizard keeps the back and next buttons in place, disabling the next button while waiting instead of hiding it.
+* Creating a schematic shows a spinner next to the navigation buttons instead of blanking the page.
+* `talosctl` downloads are loaded separately from the assets endpoint, so the final page no longer waits on them.
 """
 
     [notes.misc]
         title = "Other Changes"
         description = """\
-* Legacy signature bundles are validated by checking that the image digest matches the signature's claims.
-* An SBOM is generated for the Image Factory image.
+* `siderolabs/nonfree-kmod-nvidia-lts` is aliased to `siderolabs/nvidia-open-gpu-kernel-modules-lts` for Talos 1.15.
 """
