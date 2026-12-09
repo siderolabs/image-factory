@@ -56,6 +56,9 @@ type Manager struct { //nolint:govet
 	officialOverlays   *cache.SingleFlightCache[[]OverlayRef]
 	talosctlTuples     *cache.SingleFlightCache[[]TalosctlTuple]
 
+	bundledReposMu sync.Mutex
+	bundledRepos   map[string]struct{}
+
 	talosVersionsMu        sync.Mutex
 	talosVersions          []semver.Version
 	talosVersionsTimestamp time.Time
@@ -134,9 +137,10 @@ func NewManager(logger *zap.Logger, options Options) (*Manager, error) {
 		imageRegistry:           imageRegistry,
 		extraExtensionsRegistry: extraExtensionsImageRegistry,
 		pullers:                 pullers,
+		bundledRepos:            map[string]struct{}{},
 	}
 
-	m.officialExtensions = cache.NewSingleFlightCache(func(tag string) ([]ExtensionRef, error) {
+	fetchExtensions := func(tag string) ([]ExtensionRef, error) {
 		officialExtensions, err := m.fetchExtensionList(m.options.ExtensionManifestImage, tag, m.imageRegistry)
 		if err != nil {
 			return nil, fmt.Errorf("failed to fetch official extensions: %w", err)
@@ -179,10 +183,24 @@ func NewManager(logger *zap.Logger, options Options) (*Manager, error) {
 		}
 
 		return allExtensions, nil
+	}
+
+	m.officialExtensions = cache.NewSingleFlightCache(func(tag string) ([]ExtensionRef, error) {
+		extensions, err := fetchExtensions(tag)
+		if err == nil {
+			m.recordExtensionRepositories(extensions)
+		}
+
+		return extensions, err
 	})
 
 	m.officialOverlays = cache.NewSingleFlightCache(func(tag string) ([]OverlayRef, error) {
-		return m.fetchOverlayList(tag)
+		overlays, err := m.fetchOverlayList(tag)
+		if err == nil {
+			m.recordOverlayRepositories(overlays)
+		}
+
+		return overlays, err
 	})
 
 	m.talosctlTuples = cache.NewSingleFlightCache(func(tag string) ([]TalosctlTuple, error) {

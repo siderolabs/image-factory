@@ -99,6 +99,27 @@ func TestManifestInvalidVersion(t *testing.T) {
 	require.True(t, xerrors.TagIs[registry.NotFoundTag](err), "unexpected error: %v", err)
 }
 
+func TestProxyBundledRepository(t *testing.T) {
+	t.Parallel()
+
+	insecure, err := name.NewRegistry("registry.example.com", name.Insecure)
+	require.NoError(t, err)
+
+	service := registry.New(schematicSource{}, nil, nil, nil, registry.Options{
+		ProxyRegistry:       insecure,
+		ProxyNamespace:      "ghcrio",
+		IsBundledRepository: func(repository string) bool { return repository == "siderolabs/gvisor" },
+	})
+
+	location, err := service.Proxy(t.Context(), registry.Request{Image: "gvisor", Resource: "manifests", Reference: "v1"})
+	require.NoError(t, err)
+	require.Equal(t, "ghcrio/siderolabs/gvisor", location.Repository)
+	require.True(t, location.Proxy)
+
+	_, err = service.Proxy(t.Context(), registry.Request{Image: "unlisted"})
+	require.True(t, xerrors.TagIs[registry.NotFoundTag](err))
+}
+
 func TestProxyAndReferrersFailures(t *testing.T) {
 	t.Parallel()
 

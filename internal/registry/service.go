@@ -75,19 +75,20 @@ type EvidencePublisher interface {
 
 // Options configures registry repositories and publication dependencies.
 type Options struct {
-	Puller             remotewrap.Puller
-	Pusher             remotewrap.Pusher
-	Signer             ImageSigner
-	EvidencePublisher  EvidencePublisher
-	ProxyImages        map[string]ProxyImage
-	Logger             *zap.Logger
-	InternalRepository name.Repository
-	ExternalRepository name.Repository
-	ProxyRegistry      name.Registry
-	ProxyNamespace     string
-	ProxyInternal      bool
-	AuthEnabled        bool
-	EnterpriseEnabled  bool
+	Puller              remotewrap.Puller
+	Pusher              remotewrap.Pusher
+	Signer              ImageSigner
+	EvidencePublisher   EvidencePublisher
+	ProxyImages         map[string]ProxyImage
+	IsBundledRepository func(repository string) bool
+	Logger              *zap.Logger
+	InternalRepository  name.Repository
+	ExternalRepository  name.Repository
+	ProxyRegistry       name.Registry
+	ProxyNamespace      string
+	ProxyInternal       bool
+	AuthEnabled         bool
+	EnterpriseEnabled   bool
 }
 
 // ProxyImage is an image served by the registry proxy.
@@ -234,7 +235,15 @@ func (f *Service) Proxy(_ context.Context, request Request) (Location, error) {
 
 	image, ok := f.options.ProxyImages[request.Image]
 	if !ok {
-		return Location{}, xerrors.NewTaggedf[NotFoundTag]("unknown image: %s", request.Image)
+		// ponytail: only repositories from Talos versions whose extension/overlay lists were
+		// already fetched are known; a miss does not trigger a fetch, see docs/api.md.
+		repository := "siderolabs/" + request.Image
+
+		if f.options.IsBundledRepository == nil || !f.options.IsBundledRepository(repository) {
+			return Location{}, xerrors.NewTaggedf[NotFoundTag]("unknown image: %s", request.Image)
+		}
+
+		image = ProxyImage{Repository: repository}
 	}
 
 	if image.EnterpriseOnly && !f.options.EnterpriseEnabled {

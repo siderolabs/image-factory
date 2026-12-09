@@ -29,32 +29,7 @@ import (
 func TestTalosVersionsCallerIsolation(t *testing.T) {
 	t.Parallel()
 
-	server := httptest.NewServer(registry.New())
-	t.Cleanup(server.Close)
-
-	host := strings.TrimPrefix(server.URL, "http://")
-
-	for _, tag := range []string{"v1.13.0", "v1.14.0"} {
-		ref, err := name.NewTag(host+"/siderolabs/imager:"+tag, name.Insecure)
-		require.NoError(t, err)
-		require.NoError(t, remote.Write(ref, empty.Image))
-	}
-
-	archive := buildExtensionsManifestArchive(t, map[string]string{
-		"image-digests": "ghcr.io/siderolabs/gvisor:20231214.0@sha256:5ab365f2b98ab885b1d9a6ebb2e2b06d0a7887d2c173a2b7d3f9e0e4f2f4f1cb\n",
-	}).Bytes()
-
-	layer, err := tarball.LayerFromOpener(func() (io.ReadCloser, error) {
-		return io.NopCloser(bytes.NewReader(archive)), nil
-	})
-	require.NoError(t, err)
-
-	manifest, err := mutate.AppendLayers(empty.Image, layer)
-	require.NoError(t, err)
-
-	ref, err := name.NewTag(host+"/siderolabs/extensions:v1.13.0", name.Insecure)
-	require.NoError(t, err)
-	require.NoError(t, remote.Write(ref, manifest))
+	host := newExtensionsRegistry(t)
 
 	for _, cached := range []bool{false, true} {
 		t.Run(map[bool]string{false: "fresh", true: "cached"}[cached], func(t *testing.T) {
@@ -94,4 +69,66 @@ func TestTalosVersionsCallerIsolation(t *testing.T) {
 			assert.Equal(t, []semver.Version{semver.MustParse("1.13.0"), semver.MustParse("1.14.0")}, available)
 		})
 	}
+}
+
+func TestIsBundledRepository(t *testing.T) {
+	t.Parallel()
+
+	host := newExtensionsRegistry(t)
+
+	manager, err := artifacts.NewManager(zap.NewNop(), artifacts.Options{
+		ImageVerifyOptions:          artifacts.ImageVerifyOptions{Disabled: true},
+		ImageRegistry:               host,
+		InsecureImageRegistry:       true,
+		ImagerImage:                 "siderolabs/imager",
+		ExtensionManifestImage:      "siderolabs/extensions",
+		TalosVersionRecheckInterval: time.Hour,
+		RegistryRefreshInterval:     time.Hour,
+	})
+	require.NoError(t, err)
+	t.Cleanup(func() { assert.NoError(t, manager.Close()) })
+
+	// lazy: unknown until the version's extension list has been fetched
+	assert.False(t, manager.IsBundledRepository("siderolabs/gvisor"))
+
+	_, err = manager.GetOfficialExtensions(t.Context(), "1.13.0")
+	require.NoError(t, err)
+
+	assert.True(t, manager.IsBundledRepository("siderolabs/gvisor"))
+	assert.False(t, manager.IsBundledRepository("siderolabs/unlisted"))
+}
+
+// newExtensionsRegistry starts a registry with imager v1.13.0/v1.14.0 and a v1.13.0 extensions
+// manifest listing gvisor, and returns its host.
+func newExtensionsRegistry(t *testing.T) string {
+	t.Helper()
+
+	server := httptest.NewServer(registry.New())
+	t.Cleanup(server.Close)
+
+	host := strings.TrimPrefix(server.URL, "http://")
+
+	for _, tag := range []string{"v1.13.0", "v1.14.0"} {
+		ref, err := name.NewTag(host+"/siderolabs/imager:"+tag, name.Insecure)
+		require.NoError(t, err)
+		require.NoError(t, remote.Write(ref, empty.Image))
+	}
+
+	archive := buildExtensionsManifestArchive(t, map[string]string{
+		"image-digests": "ghcr.io/siderolabs/gvisor:20231214.0@sha256:5ab365f2b98ab885b1d9a6ebb2e2b06d0a7887d2c173a2b7d3f9e0e4f2f4f1cb\n",
+	}).Bytes()
+
+	layer, err := tarball.LayerFromOpener(func() (io.ReadCloser, error) {
+		return io.NopCloser(bytes.NewReader(archive)), nil
+	})
+	require.NoError(t, err)
+
+	manifest, err := mutate.AppendLayers(empty.Image, layer)
+	require.NoError(t, err)
+
+	ref, err := name.NewTag(host+"/siderolabs/extensions:v1.13.0", name.Insecure)
+	require.NoError(t, err)
+	require.NoError(t, remote.Write(ref, manifest))
+
+	return host
 }

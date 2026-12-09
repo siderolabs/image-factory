@@ -883,6 +883,28 @@ Example: `docker pull factory.talos.dev/siderolabs/installer-base:v1.13.5`
 
 Pulling `talos-vex-data` returns `402 Payment Required` when Enterprise is not enabled, and `404 Not Found` when `artifacts.core.components.talosVexData` is not set.
 
+#### `docker pull <registry>/siderolabs/<extension-or-overlay>@<digest>`
+
+Extension and overlay images listed in the `extensions` and `overlays` manifests (for example `ghcr.io/siderolabs/gvisor`) are proxied the same way.
+The manifests are not rewritten: they keep their `ghcr.io/siderolabs/...` references, digests and signatures.
+Clients route those pulls through the factory with a registry mirror for `ghcr.io`, for example in the Talos machine config:
+
+```yaml
+machine:
+  registries:
+    mirrors:
+      ghcr.io:
+        endpoints:
+          - https://factory.example.com
+```
+
+> [!IMPORTANT]
+> The allowed set is built lazily from the extension and overlay lists the factory has already loaded.
+> An extension or overlay image is proxied only after the list for a Talos version that references it has been fetched, for example by opening that version in the UI, calling `GET /version/<version>/extensions/official` or `GET /version/<version>/overlays/official`, or building a schematic for it.
+> Until then, and after a factory restart, pulls of that image return `404 Not Found`.
+> A miss does not trigger a fetch.
+> Extensions from `enterprise.extraExtensions` live in a different registry and are not proxied.
+
 The proxy forwards these OCI Distribution operations:
 
 * `GET`, `HEAD /v2/siderolabs/<image>/manifests/<reference>`
