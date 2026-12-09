@@ -19,7 +19,10 @@ type tmpDir struct {
 }
 
 // Check interface.
-var _ BootAsset = (*tmpDir)(nil)
+var (
+	_ BootAsset       = (*tmpDir)(nil)
+	_ RangedBootAsset = (*tmpDir)(nil)
+)
 
 // newTmpDir creates a new temporary directory to hold the boot asset.
 func newTmpDir() (*tmpDir, error) {
@@ -47,6 +50,25 @@ func (t *tmpDir) Size() int64 {
 // Reader returns a reader for the boot asset.
 func (t *tmpDir) Reader() (io.ReadCloser, error) {
 	return os.Open(t.assetPath)
+}
+
+// RangeReader returns the file of the boot asset positioned at offset.
+//
+// The file itself is returned, not a reader limited to length, so the caller's
+// copy to a connection can use sendfile.
+func (t *tmpDir) RangeReader(offset, _ int64) (io.ReadCloser, error) {
+	f, err := os.Open(t.assetPath)
+	if err != nil {
+		return nil, err
+	}
+
+	if _, err = f.Seek(offset, io.SeekStart); err != nil {
+		f.Close() //nolint:errcheck
+
+		return nil, err
+	}
+
+	return f, nil
 }
 
 // cleanup releases the boot asset.

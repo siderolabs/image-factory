@@ -1503,6 +1503,7 @@ export interface components {
     /** @description Downloadable artifact selected by the path suffix. */
     Artifact: {
       headers: {
+        'Accept-Ranges': components['headers']['AcceptRanges']
         'Content-Disposition': components['headers']['ContentDisposition']
         'Content-Length': components['headers']['ContentLength']
         [name: string]: unknown
@@ -1522,8 +1523,30 @@ export interface components {
     /** @description Artifact metadata without a response body. */
     ArtifactHeaders: {
       headers: {
+        'Accept-Ranges': components['headers']['AcceptRanges']
         'Content-Disposition': components['headers']['ContentDisposition']
         'Content-Length': components['headers']['ContentLength']
+        [name: string]: unknown
+      }
+      content?: never
+    }
+    /** @description Part of the artifact, selected by the `Range` header of the request. */
+    PartialContent: {
+      headers: {
+        'Accept-Ranges': components['headers']['AcceptRanges']
+        'Content-Disposition': components['headers']['ContentDisposition']
+        'Content-Length': components['headers']['ContentLength']
+        'Content-Range': components['headers']['ContentRange']
+        [name: string]: unknown
+      }
+      content: {
+        '*/*': string
+      }
+    }
+    /** @description The byte range of the `Range` header does not overlap the artifact. */
+    RangeNotSatisfiable: {
+      headers: {
+        'Content-Range': components['headers']['ContentRange']
         [name: string]: unknown
       }
       content?: never
@@ -1747,6 +1770,10 @@ export interface components {
     ContentDisposition: string
     /** @description Response body size in bytes. */
     ContentLength: number
+    /** @description Present when the factory can serve byte ranges for this artifact. */
+    AcceptRanges: string
+    /** @description Position of the returned part in the artifact, in bytes. */
+    ContentRange: string
     /** @description Redirect target. */
     Location: string
   }
@@ -2237,6 +2264,7 @@ export interface operations {
     requestBody?: never
     responses: {
       200: components['responses']['Artifact']
+      206: components['responses']['PartialContent']
       302: components['responses']['Found']
       303: components['responses']['SeeOther']
       400: components['responses']['BadRequest']
@@ -2244,6 +2272,7 @@ export interface operations {
       402: components['responses']['PaymentRequired']
       403: components['responses']['Forbidden']
       404: components['responses']['NotFound']
+      416: components['responses']['RangeNotSatisfiable']
       500: components['responses']['InternalServerError']
     }
   }

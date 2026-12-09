@@ -44,6 +44,8 @@ SPDXResponse:
 Artifact:
   description: Downloadable artifact selected by the path suffix.
   headers:
+    Accept-Ranges:
+      $ref: "./headers.yaml#/AcceptRanges"
     Content-Disposition:
       $ref: "./headers.yaml#/ContentDisposition"
     Content-Length:
@@ -85,10 +87,28 @@ Artifact:
 ArtifactHeaders:
   description: Artifact metadata without a response body.
   headers:
+    Accept-Ranges:
+      $ref: "./headers.yaml#/AcceptRanges"
     Content-Disposition:
       $ref: "./headers.yaml#/ContentDisposition"
     Content-Length:
       $ref: "./headers.yaml#/ContentLength"
+PartialContent:
+  description: Part of the artifact, selected by the `Range` header of the request.
+  headers:
+    Accept-Ranges:
+      $ref: "./headers.yaml#/AcceptRanges"
+    Content-Disposition:
+      $ref: "./headers.yaml#/ContentDisposition"
+    Content-Length:
+      $ref: "./headers.yaml#/ContentLength"
+    Content-Range:
+      $ref: "./headers.yaml#/ContentRange"
+  content:
+    '*/*':
+      schema:
+        type: string
+        format: binary
 OCIResponse:
   description: Response forwarded from or generated for an OCI registry.
   content:
@@ -191,6 +211,11 @@ NotFound:
     text/plain:
       schema:
         type: string
+RangeNotSatisfiable:
+  description: The byte range of the `Range` header does not overlap the artifact.
+  headers:
+    Content-Range:
+      $ref: "./headers.yaml#/ContentRange"
 InternalServerError:
   description: Unexpected server failure.
   content:

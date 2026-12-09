@@ -729,6 +729,36 @@ func TestArtifactResponseAcceptsRuntimeMediaTypes(t *testing.T) {
 	}
 }
 
+func TestArtifactResponseAdvertisesByteRangesAsOptional(t *testing.T) {
+	t.Parallel()
+
+	document, err := api.Load(t.Context())
+	require.NoError(t, err)
+
+	// The responses are shared with the routes which never serve a part of an artifact, as /talosctl.
+	for _, name := range []string{"Artifact", "ArtifactHeaders"} {
+		ref := document.Components.Responses[name]
+		require.NotNil(t, ref, name)
+
+		response := ref.Value
+		require.NotNil(t, response, name)
+
+		acceptRanges := response.Headers["Accept-Ranges"]
+		require.NotNil(t, acceptRanges, "%s documents Accept-Ranges", name)
+		assert.False(t, acceptRanges.Value.Required, "%s carries Accept-Ranges only when the factory serves byte ranges", name)
+	}
+
+	image := document.Paths.Find("/image/{schematic}/{version}/{path}")
+	require.NotNil(t, image)
+	assert.NotNil(t, image.Get.Responses.Value("206"), "only the image route documents the answers to Range requests")
+	assert.NotNil(t, image.Get.Responses.Value("416"))
+
+	talosctl := document.Paths.Find("/talosctl/{version}/{path}")
+	require.NotNil(t, talosctl)
+	assert.Nil(t, talosctl.Get.Responses.Value("206"))
+	assert.Nil(t, talosctl.Get.Responses.Value("416"))
+}
+
 func TestContractValidateRequest(t *testing.T) {
 	t.Parallel()
 

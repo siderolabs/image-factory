@@ -102,6 +102,17 @@ type RedirectableBootAsset interface {
 	Redirect(ctx context.Context, filename string) (string, error)
 }
 
+// RangedBootAsset can be read from any offset.
+//
+// The HTTP layer uses it to serve byte range requests, and to advertise them
+// on HEAD requests, which must not open the asset.
+type RangedBootAsset interface {
+	BootAsset
+	// RangeReader returns a reader of the asset from offset which yields at least
+	// length bytes; the caller reads no more than length bytes.
+	RangeReader(offset, length int64) (io.ReadCloser, error)
+}
+
 // ResolvedImage is the domain result consumed by an HTTP or other transport adapter.
 type ResolvedImage struct {
 	Asset             BootAsset

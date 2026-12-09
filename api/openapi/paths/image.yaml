@@ -19,6 +19,8 @@ get:
   responses:
     '200':
       $ref: "../components/responses.yaml#/Artifact"
+    '206':
+      $ref: "../components/responses.yaml#/PartialContent"
     '302':
       $ref: "../components/responses.yaml#/Found"
     "303":
@@ -33,6 +35,8 @@ get:
       $ref: "../components/responses.yaml#/Forbidden"
     '404':
       $ref: "../components/responses.yaml#/NotFound"
+    '416':
+      $ref: "../components/responses.yaml#/RangeNotSatisfiable"
     '500':
       $ref: "../components/responses.yaml#/InternalServerError"
 head:

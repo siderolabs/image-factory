@@ -7,6 +7,7 @@ package s3
 import (
 	"context"
 	"io"
+	"strings"
 
 	"github.com/minio/minio-go/v7"
 
@@ -26,6 +27,7 @@ type objectAsset struct {
 var (
 	_ cache.BootAsset         = (*objectAsset)(nil)
 	_ cache.RedirectableAsset = (*objectAsset)(nil)
+	_ cache.RangedAsset       = (*objectAsset)(nil)
 )
 
 // Redirect returns the presigned URL for the boot asset.
@@ -41,11 +43,28 @@ func (r *objectAsset) Size() int64 {
 
 // Reader returns a reader for the boot asset.
 func (r *objectAsset) Reader() (io.ReadCloser, error) {
+	return r.RangeReader(0, r.size)
+}
+
+// RangeReader returns a reader of length bytes of the boot asset from offset.
+//
+// The object storage is asked for exactly these bytes with one bounded request,
+// sent on the first read.
+func (r *objectAsset) RangeReader(offset, length int64) (io.ReadCloser, error) {
 	opts := minio.GetObjectOptions{}
 
-	err := opts.SetMatchETag(r.etag)
-	if err != nil {
+	if err := opts.SetMatchETag(r.etag); err != nil {
 		return nil, err
+	}
+
+	if offset != 0 || length != r.size {
+		if length <= 0 {
+			return io.NopCloser(strings.NewReader("")), nil
+		}
+
+		if err := opts.SetRange(offset, offset+length-1); err != nil {
+			return nil, err
+		}
 	}
 
 	return r.getter(context.Background(), r.bucket, r.key, opts)

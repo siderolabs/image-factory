@@ -94,9 +94,14 @@ func (handler *ImageHandler) Serve(ctx context.Context, writer http.ResponseWrit
 		return nil
 	}
 
-	writer.Header().Set("Content-Length", strconv.FormatInt(resolved.Asset.Size(), 10))
 	writer.Header().Set("Content-Type", factorymime.ContentType(resolved.Path))
 	writer.Header().Set("Content-Disposition", fmt.Sprintf(`attachment; filename="%s"`, resolved.Filename))
+
+	if ranged, ok := resolved.Asset.(asset.RangedBootAsset); ok {
+		return serveRanged(writer, request, ranged)
+	}
+
+	writer.Header().Set("Content-Length", strconv.FormatInt(resolved.Asset.Size(), 10))
 
 	if request.Method == http.MethodHead {
 		writer.WriteHeader(http.StatusOK)

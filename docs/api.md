@@ -394,6 +394,14 @@ The optional `filename` query parameter overrides the download filename used to 
 On a direct response, the factory returns `200 OK` with `Content-Type`, `Content-Length` and an attachment `Content-Disposition`.
 A `GET` may instead return `302 Found` to a configured object-storage or CDN URL; `HEAD` is always served directly and returns the same headers as a direct `GET`, without a body.
 
+When the factory can read the asset at any offset (an asset built on demand, or an object streamed from S3 without a redirect while the CDN cache is not enabled), a direct response also carries `Accept-Ranges: bytes`:
+a `GET` with a single byte range in its `Range` header then returns `206 Partial Content` with that part, or `416 Range Not Satisfiable` when the range starts past the end of the asset.
+The unit is case-insensitive, so `Bytes=0-1023` is a range in bytes.
+The whole asset is returned with `200 OK` for a `Range` header which is not a single valid range in bytes: another unit, a malformed range, or several ranges.
+The route has no validators, so a request with `If-Range` is also served whole, and `If-Match` and `If-None-Match` are ignored, as on every other path of this route.
+`HEAD` ignores `Range`, and describes the whole asset.
+An asset streamed from a registry cache is always served whole, and a redirect leaves byte ranges to the storage behind it.
+
 In Enterprise edition this route also accepts a stored or ephemeral `image:read` [API token](authentication.md#api-tokens) as `?token=<token>` in place of the `Authorization` header, as does `GET /pxe/`; see [The `?token=` query parameter](authentication.md#the-token-query-parameter).
 
 Common parameters:

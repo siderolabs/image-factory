@@ -37,6 +37,13 @@ type RedirectableAsset interface {
 	Redirect(ctx context.Context, filename string) (string, error)
 }
 
+// RangedAsset is an interface for a boot asset which can be read from any offset.
+type RangedAsset interface {
+	BootAsset
+	// RangeReader returns a reader of the asset from offset which yields at least length bytes.
+	RangeReader(offset, length int64) (io.ReadCloser, error)
+}
+
 // Cache is an interface for a cache that stores boot assets.
 type Cache interface {
 	Get(ctx context.Context, profileID string) (BootAsset, error)
