@@ -8,7 +8,6 @@ import (
 	"crypto"
 	"crypto/rand"
 	"crypto/rsa"
-	"crypto/sha256"
 	"crypto/x509"
 	"crypto/x509/pkix"
 	"encoding/base64"
@@ -93,6 +92,41 @@ func selfSigned(t *testing.T, key *rsa.PrivateKey) *x509.Certificate {
 	return cert
 }
 
+// signOverSockets signs with both signers of svc and returns the certificate and PCR key they report.
+func signOverSockets(t *testing.T, svc *Service, hashes ...crypto.Hash) (*x509.Certificate, *rsa.PublicKey) {
+	t.Helper()
+
+	secureBootSigner, err := svc.in.SecureBootSigner.GetSigner(t.Context())
+	require.NoError(t, err)
+
+	pcrSigner, err := svc.in.PCRSigner.GetSigner(t.Context())
+	require.NoError(t, err)
+
+	cert, pcrKey := secureBootSigner.Certificate(), pcrSigner.PublicRSAKey()
+
+	signingKey, ok := cert.PublicKey.(*rsa.PublicKey)
+	require.True(t, ok)
+
+	for _, hash := range hashes {
+		hasher := hash.New()
+		hasher.Write([]byte("boot asset"))
+		digest := hasher.Sum(nil)
+
+		signature, err := secureBootSigner.Signer().Sign(rand.Reader, digest, hash)
+		require.NoError(t, err)
+		require.NoError(t, rsa.VerifyPKCS1v15(signingKey, hash, digest, signature))
+
+		signature, err = pcrSigner.Sign(rand.Reader, digest, &rsa.PSSOptions{Hash: hash})
+		require.NoError(t, err)
+		require.NoError(t, rsa.VerifyPSS(pcrKey, hash, digest, signature, &rsa.PSSOptions{SaltLength: rsa.PSSSaltLengthEqualsHash}))
+	}
+
+	require.NoError(t, secureBootSigner.Close())
+	require.NoError(t, pcrSigner.Close())
+
+	return cert, pcrKey
+}
+
 func TestStackitKMSService(t *testing.T) {
 	t.Setenv("TMPDIR", t.TempDir())
 
@@ -124,28 +158,10 @@ func TestStackitKMSService(t *testing.T) {
 	svc, err := NewStackitKMSService(t.Context(), zaptest.NewLogger(t), opts, signingKeyPath, signingCertPath, pcrKeyPath, kmsOpts...)
 	require.NoError(t, err)
 
-	digest := sha256.Sum256([]byte("boot asset"))
-
 	// the Talos signerd client talks to the in-memory signers
-	secureBootSigner, err := svc.in.SecureBootSigner.GetSigner(t.Context())
-	require.NoError(t, err)
-
-	assert.True(t, cert.Equal(secureBootSigner.Certificate()))
-
-	signature, err := secureBootSigner.Signer().Sign(rand.Reader, digest[:], crypto.SHA256)
-	require.NoError(t, err)
-	require.NoError(t, rsa.VerifyPKCS1v15(&signingKey.PublicKey, crypto.SHA256, digest[:], signature))
-	require.NoError(t, secureBootSigner.Close())
-
-	pcrSigner, err := svc.in.PCRSigner.GetSigner(t.Context())
-	require.NoError(t, err)
-
-	assert.True(t, pcrKey.PublicKey.Equal(pcrSigner.PublicRSAKey()))
-
-	signature, err = pcrSigner.Sign(rand.Reader, digest[:], &rsa.PSSOptions{Hash: crypto.SHA256})
-	require.NoError(t, err)
-	require.NoError(t, rsa.VerifyPSS(&pcrKey.PublicKey, crypto.SHA256, digest[:], signature, nil))
-	require.NoError(t, pcrSigner.Close())
+	signerCert, signerPCRKey := signOverSockets(t, svc, crypto.SHA256)
+	assert.True(t, cert.Equal(signerCert))
+	assert.True(t, pcrKey.PublicKey.Equal(signerPCRKey))
 
 	// the certificate must belong to the signing key
 	otherCertPath := filepath.Join(dir, "other.crt")

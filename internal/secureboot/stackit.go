@@ -15,8 +15,6 @@ import (
 	"os"
 	"time"
 
-	sideroX509 "github.com/siderolabs/crypto/x509"
-	"github.com/siderolabs/talos/pkg/imager/profile"
 	"github.com/stackitcloud/stackit-sdk-go/core/config"
 	kms "github.com/stackitcloud/stackit-sdk-go/services/kms/v1api"
 	"go.uber.org/zap"
@@ -64,54 +62,15 @@ func NewStackitKMSService(
 		return nil, err
 	}
 
-	certPEM, err := os.ReadFile(signingCertPath)
-	if err != nil {
-		return nil, err
-	}
-
-	cert, err := (&sideroX509.PEMEncodedCertificate{Crt: certPEM}).GetCert()
-	if err != nil {
-		return nil, fmt.Errorf("parse %s: %w", signingCertPath, err)
-	}
-
-	if certKey, ok := cert.PublicKey.(*rsa.PublicKey); !ok || !certKey.Equal(&signingKey.PublicKey) {
-		return nil, fmt.Errorf("%s does not match the signing key", signingCertPath)
-	}
-
-	secureBootAddr, err := serveSigner(ctx, "secureboot", &signerServer{
-		logger: logger.With(zap.String("signer", "secureboot")),
-		key:    signingKey,
-		cert:   cert,
-	})
-	if err != nil {
-		return nil, err
-	}
-
-	pcrAddr, err := serveSigner(ctx, "pcr", &signerServer{
-		logger: logger.With(zap.String("signer", "pcr")),
-		key:    pcrKey,
-	})
-	if err != nil {
-		return nil, err
-	}
-
 	logger.Info("SecureBoot keys decrypted with STACKIT KMS and kept in memory",
 		zap.String("project_id", opts.ProjectID),
 		zap.String("region", opts.Region),
 		zap.String("key_ring_id", opts.KeyRingID),
 		zap.String("key_id", opts.KeyID),
 		zap.Int64("key_version", opts.KeyVersion),
-		zap.String("secureboot_signer", secureBootAddr),
-		zap.String("pcr_signer", pcrAddr),
-		zap.String("signing_cert_subject", cert.Subject.String()),
 	)
 
-	return &Service{
-		in: &profile.SecureBootAssets{
-			SecureBootSigner: profile.SigningKeyAndCertificate{SignerAddress: secureBootAddr},
-			PCRSigner:        profile.SigningKey{SignerAddress: pcrAddr},
-		},
-	}, nil
+	return newSignerService(ctx, logger, memorySigner{signingKey}, memorySigner{pcrKey}, signingCertPath)
 }
 
 // decryptKey decrypts the KMS ciphertext at path and parses the RSA private key it contains.

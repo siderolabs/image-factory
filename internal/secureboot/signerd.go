@@ -12,11 +12,14 @@ import (
 	"crypto/x509"
 	"encoding/pem"
 	"errors"
+	"fmt"
 	"io/fs"
 	"net"
 	"os"
 	"path/filepath"
 
+	sideroX509 "github.com/siderolabs/crypto/x509"
+	"github.com/siderolabs/talos/pkg/imager/profile"
 	"github.com/siderolabs/talos/pkg/machinery/api/signer"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
@@ -25,12 +28,31 @@ import (
 	"google.golang.org/protobuf/types/known/emptypb"
 )
 
+// keySigner signs digests with an RSA key.
+type keySigner interface {
+	Public() *rsa.PublicKey
+	Sign(ctx context.Context, digest []byte, opts crypto.SignerOpts) ([]byte, error)
+}
+
+// memorySigner is a keySigner for an RSA key held in memory.
+type memorySigner struct {
+	key *rsa.PrivateKey
+}
+
+func (s memorySigner) Public() *rsa.PublicKey {
+	return &s.key.PublicKey
+}
+
+func (s memorySigner) Sign(_ context.Context, digest []byte, opts crypto.SignerOpts) ([]byte, error) {
+	return s.key.Sign(rand.Reader, digest, opts)
+}
+
 // signerServer serves an RSA key over the Talos SignerService API.
 type signerServer struct {
 	signer.UnimplementedSignerServiceServer
 
 	logger *zap.Logger
-	key    *rsa.PrivateKey
+	key    keySigner
 	cert   *x509.Certificate
 }
 
@@ -45,7 +67,7 @@ func (s *signerServer) GetCertificate(context.Context, *emptypb.Empty) (*signer.
 }
 
 func (s *signerServer) GetPublicKey(context.Context, *emptypb.Empty) (*signer.PublicKeyResponse, error) {
-	der, err := x509.MarshalPKIXPublicKey(&s.key.PublicKey)
+	der, err := x509.MarshalPKIXPublicKey(s.key.Public())
 	if err != nil {
 		return nil, status.Errorf(codes.Internal, "marshal public key: %v", err)
 	}
@@ -55,7 +77,7 @@ func (s *signerServer) GetPublicKey(context.Context, *emptypb.Empty) (*signer.Pu
 	}, nil
 }
 
-func (s *signerServer) Sign(_ context.Context, req *signer.SignRequest) (*signer.SignResponse, error) {
+func (s *signerServer) Sign(ctx context.Context, req *signer.SignRequest) (*signer.SignResponse, error) {
 	var hash crypto.Hash
 
 	switch req.GetHash() {
@@ -71,22 +93,20 @@ func (s *signerServer) Sign(_ context.Context, req *signer.SignRequest) (*signer
 		return nil, status.Errorf(codes.InvalidArgument, "unsupported hash %s", req.GetHash())
 	}
 
-	var (
-		signature []byte
-		err       error
-	)
+	var opts crypto.SignerOpts
 
 	switch req.GetScheme() {
 	case signer.Scheme_SCHEME_RSA_PKCS1V15:
-		signature, err = rsa.SignPKCS1v15(rand.Reader, s.key, hash, req.GetDigest())
+		opts = hash
 	case signer.Scheme_SCHEME_RSA_PSS:
-		signature, err = rsa.SignPSS(rand.Reader, s.key, hash, req.GetDigest(), &rsa.PSSOptions{SaltLength: rsa.PSSSaltLengthEqualsHash})
+		opts = &rsa.PSSOptions{SaltLength: rsa.PSSSaltLengthEqualsHash, Hash: hash}
 	case signer.Scheme_SCHEME_UNSPECIFIED:
 		fallthrough
 	default:
 		return nil, status.Errorf(codes.InvalidArgument, "unsupported scheme %s", req.GetScheme())
 	}
 
+	signature, err := s.key.Sign(ctx, req.GetDigest(), opts)
 	if err != nil {
 		s.logger.Warn("signing failed", zap.String("hash", req.GetHash().String()), zap.String("scheme", req.GetScheme().String()), zap.Error(err))
 
@@ -94,6 +114,55 @@ func (s *signerServer) Sign(_ context.Context, req *signer.SignRequest) (*signer
 	}
 
 	return &signer.SignResponse{Signature: signature}, nil
+}
+
+// newSignerService serves the two keys on the imager's signer sockets and returns the SecureBoot service using them.
+//
+// The PEM certificate at signingCertPath has to belong to signingKey.
+func newSignerService(ctx context.Context, logger *zap.Logger, signingKey, pcrKey keySigner, signingCertPath string) (*Service, error) {
+	certPEM, err := os.ReadFile(signingCertPath)
+	if err != nil {
+		return nil, err
+	}
+
+	cert, err := (&sideroX509.PEMEncodedCertificate{Crt: certPEM}).GetCert()
+	if err != nil {
+		return nil, fmt.Errorf("parse %s: %w", signingCertPath, err)
+	}
+
+	if certKey, ok := cert.PublicKey.(*rsa.PublicKey); !ok || !certKey.Equal(signingKey.Public()) {
+		return nil, fmt.Errorf("%s does not match the signing key", signingCertPath)
+	}
+
+	secureBootAddr, err := serveSigner(ctx, "secureboot", &signerServer{
+		logger: logger.With(zap.String("signer", "secureboot")),
+		key:    signingKey,
+		cert:   cert,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	pcrAddr, err := serveSigner(ctx, "pcr", &signerServer{
+		logger: logger.With(zap.String("signer", "pcr")),
+		key:    pcrKey,
+	})
+	if err != nil {
+		return nil, err
+	}
+
+	logger.Info("SecureBoot signers are served to the imager",
+		zap.String("secureboot_signer", secureBootAddr),
+		zap.String("pcr_signer", pcrAddr),
+		zap.String("signing_cert_subject", cert.Subject.String()),
+	)
+
+	return &Service{
+		in: &profile.SecureBootAssets{
+			SecureBootSigner: profile.SigningKeyAndCertificate{SignerAddress: secureBootAddr},
+			PCRSigner:        profile.SigningKey{SignerAddress: pcrAddr},
+		},
+	}, nil
 }
 
 // signerSocketDir is the directory below the temp dir holding the signer sockets.
