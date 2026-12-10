@@ -1,3 +1,869 @@
+## [image-factory 1.9.0](https://github.com/siderolabs/image-factory/releases/tag/v1.9.0) (2026-12-10)
+
+Welcome to the v1.9.0 release of image-factory!
+
+
+
+Please try out the release binaries and report any issues at
+https://github.com/siderolabs/image-factory/issues.
+
+### Byte Range Requests
+
+Image assets that are built on demand or streamed from S3 support single byte range requests (`206 Partial Content`).
+This allows HTTP importers that need ranges, such as KubeVirt CDI via nbdkit, to pull images straight from the factory.
+Multiple or malformed ranges are answered with the whole asset (`200`).
+
+
+### Other Changes
+
+* `siderolabs/nonfree-kmod-nvidia-lts` is aliased to `siderolabs/nvidia-open-gpu-kernel-modules-lts` for Talos 1.15.
+
+
+### Extension and Overlay Image Proxy
+
+Extension and overlay images are proxied through the factory registry by digest.
+Clients can point a `ghcr.io` registry mirror at the factory instead of pulling from GitHub.
+An image is proxied only after the extension or overlay list for a Talos version that references it has been loaded by the factory.
+
+The Talos container image is now part of the proxied component images, configurable with `artifacts.core.components.talos`.
+
+
+### Configurable Enterprise Scanner
+
+Enterprise only: the vulnerability scanner can be disabled with `enterprise.scanner.enabled: false`; SBOM and VEX remain available.
+The vulnerability database age limit (five days by default) is configurable with `enterprise.scanner.databaseMaxAge`, or `0s` to accept a database of any age.
+The scan summary shows the database build date.
+
+
+### UI Improvements
+
+* The wizard keeps the back and next buttons in place, disabling the next button while waiting instead of hiding it.
+* Creating a schematic shows a spinner next to the navigation buttons instead of blanking the page.
+* `talosctl` downloads are loaded separately from the assets endpoint, so the final page no longer waits on them.
+
+
+### Contributors
+
+* Andrey Smirnov
+* Maja Bojarska
+* Noel Georgi
+* Mateusz Urbanek
+* Utku Ozdemir
+* Orzelius
+* Mateusz Urbanek
+* Kendall Tauser
+* immanuwell
+* Edward Sammut Alessi
+* Dmitrii Sharshakov
+* Noel
+* Justin Garrison
+* Raphaël DUCOM
+* Fábio Matavelli
+* Loki San
+* Max Makarov
+* Nico Berlee
+* Tom Plant
+* Abhijith Ganesh
+* Aleksei Sviridkin
+* Alexander Soelberg Heidarsson
+* Bart van der Schans
+* Brian Cappello
+* Brian Topping
+* Clément Péron
+* Coffee☕️
+* Daniel Chaplin
+* Dario Emerson
+* David Haines
+* Dean Chen
+* Dima Aratin
+* Erwan Leboucher
+* GeertJohan
+* Hugo Meyronneinc
+* Ian Atha
+* Ivan Demchuk
+* Jarrad S
+* Jiri Tyr
+* Joakim Hindersson
+* Kamil Szczygieł
+* Karthik Chowdary
+* Kuzia
+* Kyle Tse
+* Louis Deconinck
+* Matthew Kelch
+* Maxime Bertin
+* Michał Małyska
+* Mickaël Canévet
+* Miran Loncaric
+* MsfPablo
+* Nicolas Brainez
+* Oguz Kilcan
+* Oscar Wieman
+* Sacha Weatherstone
+* Spencer Smith
+* Steve Francis
+* Winter
+* dadbravo
+* frauniki
+* jochenvg
+* leppeK
+* neiltalap
+* sasha-sup
+* Федор Батоногов
+
+### Changes
+<details><summary>14 commits</summary>
+<p>
+
+* [`e8f744d`](https://github.com/siderolabs/image-factory/commit/e8f744d590c2cc23d4b5e48107b2e59054e3ef20) chore: update Go dependencies
+* [`7651301`](https://github.com/siderolabs/image-factory/commit/7651301d976dde53b068452cdb278aaa477ab24c) feat: serve byte ranges for seekable assets
+* [`e63ef76`](https://github.com/siderolabs/image-factory/commit/e63ef7645b76c0fdc6932e8a035b7afda56bbff7) feat: proxy extension/overlay images
+* [`f04ff8f`](https://github.com/siderolabs/image-factory/commit/f04ff8ff4ff11b29e96a2e62909de8d0b7ebc31c) feat: add talos image to component images
+* [`2a7e26c`](https://github.com/siderolabs/image-factory/commit/2a7e26c52059f4d7bf2c022c328bdd23fd8bf82d) feat: make the enterprise scanner and database age limit configurable
+* [`9a6b667`](https://github.com/siderolabs/image-factory/commit/9a6b667f5131591958e2853bd5768ed8ba10edc1) feat: make the enterprise scanner and database age limit configurable
+* [`3823189`](https://github.com/siderolabs/image-factory/commit/3823189e0a8a45007864c83657a73dd99255e669) feat(frontend): adjust back/next button display on frontend
+* [`7db59e6`](https://github.com/siderolabs/image-factory/commit/7db59e63aa21e62adf939fd48077ba6e3b7b58d5) feat(frontend): improve loading ux when creating schematic
+* [`55d6197`](https://github.com/siderolabs/image-factory/commit/55d6197bf326dd8c9b66458cfd30f6efd6e00122) feat(frontend): split talosctl out of assets endpoint
+* [`8d5a13e`](https://github.com/siderolabs/image-factory/commit/8d5a13eca42d1ba07d2fb5552376a88432d433b4) fix: add missing syft version to compose
+* [`c09ed1e`](https://github.com/siderolabs/image-factory/commit/c09ed1ed49c284ac8a6b2410d3edbc8533971242) fix: validate schematic sector size, extensions and embedded config
+* [`d3e6c7e`](https://github.com/siderolabs/image-factory/commit/d3e6c7e86efd63a4b8254538356a7970d7f279b4) chore(frontend): bump dependencies
+* [`625c1a4`](https://github.com/siderolabs/image-factory/commit/625c1a47eb7843bf2c5f3385eaf432f82cd0c92b) feat: update dependencies for Talos 1.15.0-beta.0
+* [`1bfabfd`](https://github.com/siderolabs/image-factory/commit/1bfabfdc8322d14ea97cdf15d6174af4cd95859a) chore: rekres
+</p>
+</details>
+
+### Changes from siderolabs/crypto
+<details><summary>5 commits</summary>
+<p>
+
+* [`7e86b37`](https://github.com/siderolabs/crypto/commit/7e86b375b5350edea56ea01c171a045723a2af72) feat: add support for ECDSA curve selection
+* [`b69763e`](https://github.com/siderolabs/crypto/commit/b69763e4be656d64e91b4fb25b5c7e31bede6ef6) feat: add support for PQC
+* [`9970eef`](https://github.com/siderolabs/crypto/commit/9970eefca02ed1d699450b86bf2c6fc64f5572b5) chore: rekres and bump
+* [`29a144d`](https://github.com/siderolabs/crypto/commit/29a144d5097f2d679814bcbaf5e94475fb40b5e6) feat: enable support for extended key usage and URI cert SANs
+* [`bac1bd3`](https://github.com/siderolabs/crypto/commit/bac1bd3bc9f9715f28867155aaeb054e297b6341) chore: rekres and bump dependencies
+</p>
+</details>
+
+### Changes from siderolabs/talos
+<details><summary>683 commits</summary>
+<p>
+
+* [`0589c1768`](https://github.com/siderolabs/talos/commit/0589c17680e5eeec00006e2f441222b0f18c7ee9) release(v1.15.0-rc.0): prepare release
+* [`df5f8677f`](https://github.com/siderolabs/talos/commit/df5f8677ff156779e26a7a5637a3ac676dd1a9ec) feat: update to Go 1.27.5
+* [`152b0e641`](https://github.com/siderolabs/talos/commit/152b0e641ffcbfb94342908590c7d73769589926) fix: trust SideroLink tunnel interface in ingress firewall
+* [`8671cff8e`](https://github.com/siderolabs/talos/commit/8671cff8e44d63f8130b8beca7661857eb7c1dce) docs: rewrite release notes
+* [`b49a52d7e`](https://github.com/siderolabs/talos/commit/b49a52d7e1dae8580e8b052eb638e3df72eb690e) fix: don't fail block discovery on devices gone before probe
+* [`9f80c4899`](https://github.com/siderolabs/talos/commit/9f80c4899717f9b75ccc86fbb3b1ff1a115f4bed) fix: make dashboard log following explicit and stable
+* [`abde0c13c`](https://github.com/siderolabs/talos/commit/abde0c13c45e72f74c66b5656b6122842f39f5b3) fix: only redraw changed cells in the dashboard
+* [`aeddb6f57`](https://github.com/siderolabs/talos/commit/aeddb6f57dd85aba9a742841c00113c58961ba67) fix: freeze dashboard logs while paused
+* [`32faec5a7`](https://github.com/siderolabs/talos/commit/32faec5a702ba53adab63094e23f1e207a4b03cd) refactor: use permission negation for socket rules in SELinux policy
+* [`5e5ac34a7`](https://github.com/siderolabs/talos/commit/5e5ac34a728991bf8dac8440e0d7d470ae09ab73) feat: use ECDSA P-384 for the Talos API CA
+* [`1e237690c`](https://github.com/siderolabs/talos/commit/1e237690cfe702bc09f5dab66540759cb98790cc) fix: rank each virtual machine in a CPU partition pool for OOM
+* [`534ff5168`](https://github.com/siderolabs/talos/commit/534ff5168f85300934198f5ae982f297c2c8047c) feat: implement etcd CA rotation
+* [`681b00b59`](https://github.com/siderolabs/talos/commit/681b00b5978ed638ec4a04efbce2ec75351c2249) fix: teardown devicemapper devices on volume shutdown
+* [`1dfe97595`](https://github.com/siderolabs/talos/commit/1dfe97595f42f123baef7a149105e2aeba95d00c) test: don't read suite fields from testify Never conditions
+* [`68713c497`](https://github.com/siderolabs/talos/commit/68713c4976ab81cf607fd3f85fb098689f4c5e0d) fix: don't unmount controller-managed volumes in UnmountPodMounts
+* [`86e58f423`](https://github.com/siderolabs/talos/commit/86e58f423a86e6f1ef963c051e99d6d9836acab1) test: restart CoreDNS after Kubernetes CA rotation
+* [`54d9f54ad`](https://github.com/siderolabs/talos/commit/54d9f54add39e5c5cba3b714d9cf07ede2522e9a) feat: provide the documented way to generate k8s-less config
+* [`5b2771818`](https://github.com/siderolabs/talos/commit/5b2771818091a937486c3dacb6d579d76fd04331) fix: match LVM PVs by device identity, not path
+* [`9436f7a6e`](https://github.com/siderolabs/talos/commit/9436f7a6e62001316bf174a8f1cf1bf31f1f145b) feat: sync the SBC list
+* [`80ba96787`](https://github.com/siderolabs/talos/commit/80ba967872b4c61c1f539e1e74031f500ecc5460) feat: include amd-pmf kernel modules on amd64
+* [`31d5e86b2`](https://github.com/siderolabs/talos/commit/31d5e86b236f4c5b5d75671a0a5afd52b6f12ca7) fix: mount NRI socket and netns into kube-network-policies
+* [`daa7dbaf4`](https://github.com/siderolabs/talos/commit/daa7dbaf4b666e8bdaf73304907ca2a9366ae954) refactor: attach a video device to every vm
+* [`2a45910f1`](https://github.com/siderolabs/talos/commit/2a45910f130578a69280556c2b2ce4129157fc97) refactor: default to virtio video device on arm64
+* [`36ff6a77f`](https://github.com/siderolabs/talos/commit/36ff6a77f9fe4eaa45d570fb12a1fdfddaefe98c) feat: update Kubernetes to 1.38.0-rc.0
+* [`0c2e9c68d`](https://github.com/siderolabs/talos/commit/0c2e9c68dcfa2afb6d8cea3573a4d7c983086b25) feat: use ECDSA P-384 for Kubernetes and etcd CAs
+* [`6c3461b90`](https://github.com/siderolabs/talos/commit/6c3461b904143f53d29e0f7db463cfd708ec0c05) fix: don't rerun a failed unattended install over an in-use disk
+* [`71181c926`](https://github.com/siderolabs/talos/commit/71181c9264ff60886bb23292037d3186f3dc5626) fix: don't discard the device contents when creating filesystems
+* [`a9a472f92`](https://github.com/siderolabs/talos/commit/a9a472f9271a01ba795c253bb80a8a40c735afa6) feat: finalize CPU partitioning
+* [`dd07d4be3`](https://github.com/siderolabs/talos/commit/dd07d4be3030082468c5b645b798eca1041d7070) feat: refactor selinux labels to a common directory
+* [`ec203e2f4`](https://github.com/siderolabs/talos/commit/ec203e2f4f7bcf3f31ac3bb7d6e66d13a642220a) feat: use WireGuard pre-shared key for SideroLink
+* [`8d423986c`](https://github.com/siderolabs/talos/commit/8d423986c4e1d896deaefb3e42f3f5454fb76f56) fix(security): assert pods cannot transition to other domains
+* [`8bf96d387`](https://github.com/siderolabs/talos/commit/8bf96d38740d723d7bb42abf2b0b16f261f50b5a) fix: stop containerd tasks through their cgroup when containerd can't
+* [`90269e10c`](https://github.com/siderolabs/talos/commit/90269e10ce65327bb1462c71744219684dd26720) chore: fix linting issues for Go 1.27
+* [`f3f2b8ccc`](https://github.com/siderolabs/talos/commit/f3f2b8ccce8c7f12934c6a4a7348ab4c358a64ca) feat: support post-quantum Talos API PKI
+* [`d8e4d0e43`](https://github.com/siderolabs/talos/commit/d8e4d0e431c24d10c301e1f33a51aa44e8ec64a2) test: don't query capabilities in AssertClusterHealthy
+* [`6a8e90902`](https://github.com/siderolabs/talos/commit/6a8e90902cac33baf65a8904de983a82fd65edba) fix: skip drain on nodes without Kubernetes
+* [`806bae34d`](https://github.com/siderolabs/talos/commit/806bae34defcacd650f3267da57d69ca391b4291) chore: bump dependencies
+* [`4adb8e7bd`](https://github.com/siderolabs/talos/commit/4adb8e7bde215b973dee05b1a15fefc1fefb4d40) fix(security): keep pods away from /etc/kubernetes
+* [`9b415baa5`](https://github.com/siderolabs/talos/commit/9b415baa593915057b66ef5b2547a4053cb615a5) test: mlkem was disabled on the fips tests, re-enable
+* [`770834f1e`](https://github.com/siderolabs/talos/commit/770834f1ec4bd2b42d494544fb8422b98fcb8fe6) fix: load the kexec kernel without CMA placement
+* [`d1888db3f`](https://github.com/siderolabs/talos/commit/d1888db3fbd584a7dc9c93b2e4d55638b275458a) test: start a VM from a cdrom image over 2 GiB
+* [`b119f4edc`](https://github.com/siderolabs/talos/commit/b119f4edc737548aa44d9f862d3d860805da7bf8) feat: update Linux to 7.3.7
+* [`dfb98ab86`](https://github.com/siderolabs/talos/commit/dfb98ab86bd4fe4234a2cc17d14146ed482d830d) feat: rank Talos containers and VMs as OOM victims
+* [`01106c77c`](https://github.com/siderolabs/talos/commit/01106c77cce40b6fb6065925b77620bcbbe70697) fix: validate imager profile sector size, extensions and embedded config
+* [`7851c3d38`](https://github.com/siderolabs/talos/commit/7851c3d3872d8831bc1d8e50be20acd50e5088b0) fix: bound the filesystem sync in SafeUnmount
+* [`4a98951c4`](https://github.com/siderolabs/talos/commit/4a98951c4e2ca94ef8d954e5ad27e31fda9e50e6) fix: ignore dashboard footer clicks outside its row
+* [`24f3accf0`](https://github.com/siderolabs/talos/commit/24f3accf04ea98aca647550427ad61762adbf7f5) fix: exclude VIPs from etcd listen addresses
+* [`a8d6fcbc6`](https://github.com/siderolabs/talos/commit/a8d6fcbc6e1ff6be987ca2dc94e9a528a936d4fb) fix: bind maintenance API to the SideroLink interface
+* [`71a3097f9`](https://github.com/siderolabs/talos/commit/71a3097f9848b7b7f5c7eea1657f2918b91f4d4e) feat: ship the i.MX8 eMMC and Ethernet modules on arm64
+* [`c9a10defc`](https://github.com/siderolabs/talos/commit/c9a10defc6d98475f1926bf709e7339df61b5f35) refactor: screenshot concurrency control
+* [`c216cc98e`](https://github.com/siderolabs/talos/commit/c216cc98e6ee1bf9b4a44a28f7d38b0e7bcbfd37) fix: unblock the screenshot capture if scaling panics
+* [`1cc3cec12`](https://github.com/siderolabs/talos/commit/1cc3cec1248afbbcc86e5802ae44f93baddd2385) fix: bound the height of screenshots for scaling
+* [`5c6bf3bb1`](https://github.com/siderolabs/talos/commit/5c6bf3bb1f3005e62e6b021a2b9fa65abb94d870) refactor: split pngscale into PNG codec and scaler
+* [`c7334f8cb`](https://github.com/siderolabs/talos/commit/c7334f8cb600380285a7ef7510aab9e367d0278b) feat: scale virtual machine screenshots on the node
+* [`411621417`](https://github.com/siderolabs/talos/commit/411621417c1b49dd70875253193737a54afd1c8a) fix: assign IPv6 VIP as deprecated
+* [`4732870d6`](https://github.com/siderolabs/talos/commit/4732870d630c7bbeb175638b7e466d1b33f56bbf) feat: update to runc 1.6.0
+* [`cf5e82b1e`](https://github.com/siderolabs/talos/commit/cf5e82b1e1cfea9bab5b95fa1ff20c31137fea4b) feat: add state_since to VirtualMachineStatusSpec
+* [`e4ef07fab`](https://github.com/siderolabs/talos/commit/e4ef07fab24826325e6fe33c2d2c5257ce23e628) fix: drop conflict markers from release.toml
+* [`e83bce727`](https://github.com/siderolabs/talos/commit/e83bce727dde5a40f41da172a8604a6301ddf9ea) feat: remove unused device-mapper devices on machined exit
+* [`07fbc3e1e`](https://github.com/siderolabs/talos/commit/07fbc3e1edbbcb1f50632a0059d0f616b007d221) fix: only wait for TPM-encrypted volumes before locking the PCR
+* [`dfc6a2909`](https://github.com/siderolabs/talos/commit/dfc6a2909dadeac377f88e510414da3e4b40b1a4) chore: sync pkgs
+* [`6f24f388e`](https://github.com/siderolabs/talos/commit/6f24f388edec1c6881e45466a4594a5ec36328fd) feat: add talosctl hypervisor screenshot command
+* [`97b444166`](https://github.com/siderolabs/talos/commit/97b4441669eab6fdf9df28592ac3f5e4277b8617) feat: add virtual machine screenshot API
+* [`10563c4a2`](https://github.com/siderolabs/talos/commit/10563c4a29f4dc497267eabc193544c8bb182e30) feat: add VM power actions to the dashboard VMs tab
+* [`bb45e99a4`](https://github.com/siderolabs/talos/commit/bb45e99a4243a8e12b4e12f0c21421ff16346af0) feat: add VMs tab to talosctl dashboard
+* [`96848d460`](https://github.com/siderolabs/talos/commit/96848d460ad84477ea821c8636a83f566bb615e9) refactor: share dashboard watch and format helpers
+* [`c063bf4be`](https://github.com/siderolabs/talos/commit/c063bf4be8598647f80ec12a29431568d1e78800) feat: add help popup to talosctl dashboard
+* [`0449be2c6`](https://github.com/siderolabs/talos/commit/0449be2c68a364040ca8191fee7062b992bc4f4a) fix: redact registry TLS client key and kubelet cred provider files
+* [`5944db539`](https://github.com/siderolabs/talos/commit/5944db5396aa32eed5dd2e0b99192437d845e6b1) fix: confine Kubernetes container log opens to /var/log/pods
+* [`8f8a19345`](https://github.com/siderolabs/talos/commit/8f8a1934502c49c8b76c6a2c48bae4296cc5d6e0) fix: prevent panics in the Talos ServiceAccount controller
+* [`c7176cda7`](https://github.com/siderolabs/talos/commit/c7176cda7b63214462a859c3862def76776f1ca2) fix: don't skip PCR extension on transient TPM errors
+* [`dea148f8f`](https://github.com/siderolabs/talos/commit/dea148f8fb7cd81af4c097b5563219c60288e30c) fix: kill leftover workloads before the volume teardown
+* [`e4d866799`](https://github.com/siderolabs/talos/commit/e4d866799b4d38d62a5a57631cd80b7941c5c63a) fix: don't revert the upgrade on a failure of the boot that installed it
+* [`06f8d78a3`](https://github.com/siderolabs/talos/commit/06f8d78a3032fe084ceb872842ca9adf58852bce) feat(machined): support IPv6-only Scaleway boot and networking
+* [`8700e6b44`](https://github.com/siderolabs/talos/commit/8700e6b44a9fdc35230875b91f9f56eaa65b4514) fix: avoid ETXTBSY flake in fake mdadm scripts
+* [`b4df645fe`](https://github.com/siderolabs/talos/commit/b4df645fe8a6a5dd3bf564d23a6db7af338d2f66) fix: give libvirt domain start/stop a 2 minute session
+* [`40868e5f6`](https://github.com/siderolabs/talos/commit/40868e5f610e5d1e8120618f3e20ca7aaadfd7b0) chore: update Kubernetes to 1.36-beta
+* [`c5d94504e`](https://github.com/siderolabs/talos/commit/c5d94504e75f949ee90eadd0b4139c6c7b6ca44e) fix: harden the image verification matching rules
+* [`e97111d2a`](https://github.com/siderolabs/talos/commit/e97111d2a59aa263294fb50e81a177ed4b09fa88) test: test internal/bgp through its exported API
+* [`8d7adc85c`](https://github.com/siderolabs/talos/commit/8d7adc85cdafed8db9f1b7e299d277b074ec6170) refactor: compare BGP config with proto.Equal and stream the RIB
+* [`b4f81860e`](https://github.com/siderolabs/talos/commit/b4f81860e8b2e8273317a84e377755c59bcb0f56) fix: stop the DNS health check loop without waiting out the interval
+* [`b8163762c`](https://github.com/siderolabs/talos/commit/b8163762cbdb74b2d7632f37947f5f53f24f4489) fix: stop a DNS upstream health check in flight on close
+* [`1cdb3b82b`](https://github.com/siderolabs/talos/commit/1cdb3b82b8ac0a56e9c191788a870cdea5257cf5) release(v1.15.0-beta.1): prepare release
+* [`51907ac93`](https://github.com/siderolabs/talos/commit/51907ac9334d33c61556aa1183148c7ce3c3efc0) feat: update Linux to 7.3.6
+* [`7d2347993`](https://github.com/siderolabs/talos/commit/7d23479930c07ac2f844d63e8d3c4e223f5ed350) fix: report idle degraded MD arrays as degraded
+* [`43ca61d25`](https://github.com/siderolabs/talos/commit/43ca61d258dacd40b3e0b291558d1bb714cf9771) fix: cap installed BGP ECMP next-hops at maxPaths
+* [`4c5bd22f8`](https://github.com/siderolabs/talos/commit/4c5bd22f802727943595fa2400568d27a294d31f) fix: make the user volume ID limit fit 32-bit builds
+* [`2cb4f2478`](https://github.com/siderolabs/talos/commit/2cb4f2478d3d4cb4ed2715e5135ab715c2b2667c) feat: uservolume mount chown, chmod
+* [`b788950c1`](https://github.com/siderolabs/talos/commit/b788950c17348e1f80fa9137e6f00c226a6d7829) fix: type runAsMaxID as uint32 to fix 32-bit builds
+* [`9ced8eebd`](https://github.com/siderolabs/talos/commit/9ced8eebd09a54f90be6d8f03f5c6adfbf275d1a) test: keep listen ports reserved until the test ends
+* [`3ad7cc32e`](https://github.com/siderolabs/talos/commit/3ad7cc32e23d749e949367fd15c22cde082389e8) refactor: align ctr.runas with OCI - use uint32
+* [`dfe351e22`](https://github.com/siderolabs/talos/commit/dfe351e22e61f8ded2cf88a1c47bfbd9d8f43089) refactor: make sdboot tests touch only public surface
+* [`a42ea3919`](https://github.com/siderolabs/talos/commit/a42ea3919959e01a570cfb0850be2958a8cfdfe5) refactor: make md tests touch only public surface
+* [`e4bcf98ff`](https://github.com/siderolabs/talos/commit/e4bcf98ff437cd0c500b98af0a8ec9c97c1a8bac) test: verify upgrade with md-raid
+* [`ad48dca44`](https://github.com/siderolabs/talos/commit/ad48dca4435415d273f75e6b46a71836b2a22b97) feat: protect and repair ESP on RAID1
+* [`2b5dbb6dc`](https://github.com/siderolabs/talos/commit/2b5dbb6dc398f896a953dc9b36af0b584728071d) feat: add link selector to EthernetConfig
+* [`e0e619018`](https://github.com/siderolabs/talos/commit/e0e61901865cc208ecf996a6a9ded039d6f08614) fix: press a VM power button once per retry interval
+* [`fd75b282f`](https://github.com/siderolabs/talos/commit/fd75b282f0bdccfe553dc8084336257882c7a8b3) fix: stop virtual machines before services on the way down
+* [`b1d69a365`](https://github.com/siderolabs/talos/commit/b1d69a36507d050b382a1d437749ace238e3f7b0) feat: track VM disks through libvirt aliases
+* [`d2dc94101`](https://github.com/siderolabs/talos/commit/d2dc94101044b605c2240b0ef3738ed6f46b0c4a) test: fix race in empty vm drive outage test
+* [`d98a81224`](https://github.com/siderolabs/talos/commit/d98a812249f03b59b2a8c5ee00f53b38b257b6fa) feat: support BGP graceful restart helper mode per neighbor
+* [`81415c7a6`](https://github.com/siderolabs/talos/commit/81415c7a633c5adbc9074cc5958ecfd1a3963248) chore: reuse published libvirtd in hv tests
+* [`74034bd55`](https://github.com/siderolabs/talos/commit/74034bd5590f65c703b81f764aa579d3102fb754) fix: keep wakeups from stretching the BGP retry backoff
+* [`906f63e5a`](https://github.com/siderolabs/talos/commit/906f63e5a249706771528a2198a9f322926d82df) fix: announce IPv6 VIP with unsolicited neighbor advertisement
+* [`38330b609`](https://github.com/siderolabs/talos/commit/38330b609ab04e29d61d265e6c4000d353b38fb9) test: drop the inner ".." case from the RESOLVE_BENEATH test
+* [`6bc4de77d`](https://github.com/siderolabs/talos/commit/6bc4de77d2e4e565979f0de64c538a6351f8e628) test: boot a Talos guest for the host reboot copy test
+* [`72085fbf4`](https://github.com/siderolabs/talos/commit/72085fbf469e1eb74b09e43d7777e0ba985a7426) chore: bump dis-vulncheck
+* [`9dd9b9ede`](https://github.com/siderolabs/talos/commit/9dd9b9ede7278c768fcb9ac353d776bb7d27208c) feat: support empty vm cdrom drives
+* [`ad553ced0`](https://github.com/siderolabs/talos/commit/ad553ced05a9531923bf5d24608092e588d0a949) feat: allow setting the scope of link config addresses
+* [`c01b48ae7`](https://github.com/siderolabs/talos/commit/c01b48ae75dc1ca9b169978b8f51673463437ef9) fix: read GRUB config from the boot disk
+* [`459f38a29`](https://github.com/siderolabs/talos/commit/459f38a295ca148be87154aa4a54a2b9f5eec1c9) fix: don't panic machined on bogus cpufreq sysfs reads
+* [`a75b41976`](https://github.com/siderolabs/talos/commit/a75b41976835b0fe2c8c856e551b38c3b96a84ea) docs: document BGP import chaining and hold time changes
+* [`5fe21429a`](https://github.com/siderolabs/talos/commit/5fe21429a550025bb266cbfc257b44a681decfdd) fix: install learned BGP routes with metric 20
+* [`8039a38ee`](https://github.com/siderolabs/talos/commit/8039a38eecd919583614af97ad23c37eff9528d0) docs: add Exaqube to ADOPTERS.md
+* [`62cbe21a6`](https://github.com/siderolabs/talos/commit/62cbe21a662bd641abb152aee74f2a1ab01036ca) fix: add support for error inclusion in image pull statuses from retries
+* [`87507e3e5`](https://github.com/siderolabs/talos/commit/87507e3e55e2daead7a2b112da3c3d25e24cbd0b) test: wait for MD arrays to finish rebuilding
+* [`695f74071`](https://github.com/siderolabs/talos/commit/695f74071f10882f1beee7af2f6e120723662cae) feat: support mounting inline data volumes into Talos containers
+* [`99ed18ee8`](https://github.com/siderolabs/talos/commit/99ed18ee848c8b0e2e5c981c8b56e32898862fc5) fix: enable write-intent bitmap on created md arrays
+* [`ba1142dd3`](https://github.com/siderolabs/talos/commit/ba1142dd3f684ac39c03b778517506c6cc3cae4b) fix: allow user etc files under iscsi and nvme
+* [`3a8b65878`](https://github.com/siderolabs/talos/commit/3a8b658782c81c6cf57e7da8bf1fcac4bbaed55b) fix: keep a derived BGP router ID while sessions are established
+* [`853a716d0`](https://github.com/siderolabs/talos/commit/853a716d06e265e7b58b3c2ae6940981bd05a38a) feat: split ContainerInstanceStatusSpec.error into error + error_last_log
+* [`97f97c860`](https://github.com/siderolabs/talos/commit/97f97c8607ad0362e141894aff3ef9b4cb475d82) feat: rework the etcd lifecycle in Talos
+* [`5485adc34`](https://github.com/siderolabs/talos/commit/5485adc34fb42fab065e97a104d1029ccaf907dc) feat: inlinedatavolumeconfig optionally redactable
+* [`40f8a8d76`](https://github.com/siderolabs/talos/commit/40f8a8d76497520c96b9b2ff21e0bdad3608d11e) fix: request redaction in dashboard containers view
+* [`c3c3f4931`](https://github.com/siderolabs/talos/commit/c3c3f4931c7672a26630c1d2b3252cd7970b740d) test: wait for full output in testnetworkmodes
+* [`9d86b0f6d`](https://github.com/siderolabs/talos/commit/9d86b0f6d0c2fbab44a6cf3f98bb531d7062b69f) feat: add InlineDataVolumeConfig for ConfigMap-style volumes
+* [`c9c11bef5`](https://github.com/siderolabs/talos/commit/c9c11bef5c7fa427358c0eb462a8d12ad7bd4644) fix: keep node cordoned during talosctl drain
+* [`4ce29e569`](https://github.com/siderolabs/talos/commit/4ce29e56975248235f8277521b901d5186d6beb8) feat: update Linux to 7.3.5
+* [`5f1a1bf1e`](https://github.com/siderolabs/talos/commit/5f1a1bf1e7a0312d0970788c0040fa03bfa0a036) test: improve CEL program cache allocation value
+* [`7289d07c7`](https://github.com/siderolabs/talos/commit/7289d07c727f89d4e163563bea7ca63400d6e352) fix: end followed file logs when volumes are torn down
+* [`2c8c6bf0f`](https://github.com/siderolabs/talos/commit/2c8c6bf0f39cf4bc537d43a3857e704634ca7be2) feat: run hypervisor guests on arm64
+* [`1e50ba72e`](https://github.com/siderolabs/talos/commit/1e50ba72ef2e3a53056be02b28fd8fd1e404696d) feat: split hypervisor tests into qemu and aws-arm64
+* [`bde1c4141`](https://github.com/siderolabs/talos/commit/bde1c41411c5f4b083645817ffb2317c71626510) fix: keep importing BGP routes after an imported prefix is originated
+* [`f10281192`](https://github.com/siderolabs/talos/commit/f102811920f225f45b552864bf9772572e5f0d75) fix: replace changed imported BGP paths without a withdrawal
+* [`3a7ded5be`](https://github.com/siderolabs/talos/commit/3a7ded5becf6a38fb9b163ab832e89e92bb2d3f1) fix: merge Multicast and OperatingSystem fields in spec Merge methods
+* [`5da8dc887`](https://github.com/siderolabs/talos/commit/5da8dc8878fffbec81d2dd81b4324a8564e67508) fix: keep unnumbered BGP peers when the neighbor table read fails
+* [`a0d3b8669`](https://github.com/siderolabs/talos/commit/a0d3b86690581adbfb7b833107f4536506aee00f) feat: split workload memory by percentage and reserve host memory
+* [`2a16b4298`](https://github.com/siderolabs/talos/commit/2a16b429866fc687d034156fd7ac0411d7b940d7) fix: honor list depth when filtering file types
+* [`4456fbe26`](https://github.com/siderolabs/talos/commit/4456fbe260eab140595c340b132bbc3701bfe3f4) feat: update Flannel to 0.28.11
+* [`f180b83d4`](https://github.com/siderolabs/talos/commit/f180b83d41480e96299aab199744b037bc2b290d) test: avoid racing CPU scaling governor write in dropped field test
+* [`88787e7d2`](https://github.com/siderolabs/talos/commit/88787e7d21364f49387bdc9d018501b9f5cf2012) feat: update etcd to 3.7.4
+* [`cc1b908c0`](https://github.com/siderolabs/talos/commit/cc1b908c0c61741eb8a31fb876fced7e91eabfd2) test: optimize vm log rotation testing
+* [`f8164f620`](https://github.com/siderolabs/talos/commit/f8164f620f2d15bc57f7d679bd09bf367f483cda) chore: split hypervisor libvirt tests into per-file suites
+* [`1e34e5707`](https://github.com/siderolabs/talos/commit/1e34e57071df60b1bfcb5bf85d18d59f14deada2) test: use OpenWrt instead of CirrOS in the writable image test
+* [`aee818ebe`](https://github.com/siderolabs/talos/commit/aee818ebeb20e2010320d524f78f7e2aaf0bf4ba) fix: make read-only volumes read-only for pods
+* [`40f216998`](https://github.com/siderolabs/talos/commit/40f216998199357adb9843de0371b8c2cf60f05a) feat: user volumes support tmpfs backing
+* [`ddab9bf9e`](https://github.com/siderolabs/talos/commit/ddab9bf9e9e49a2614907bda8ae95eb21df7b68d) feat: implement tmpfs vol. type in block mnt ctrl
+* [`3fe6ca9fe`](https://github.com/siderolabs/talos/commit/3fe6ca9fee2cfdee4fdf27739b136dd39b2c952a) test: lease spare DHCP reservations to one test at a time
+* [`31957c520`](https://github.com/siderolabs/talos/commit/31957c520ccc5a6b3f68cea5e65a1e8487fe492d) feat: hide hpet from VM guests by default
+* [`4e2921f89`](https://github.com/siderolabs/talos/commit/4e2921f89c7dd7de265ec83b96825b6430eb0573) fix: don't reuse partial layers from the image layer cache
+* [`b404d3a76`](https://github.com/siderolabs/talos/commit/b404d3a763c6e4242b5d14fc45c2f5ed7ac3dd3c) fix: stop sharing the process handle with the reaper waiter
+* [`fafbc4e82`](https://github.com/siderolabs/talos/commit/fafbc4e823bbb658a2abb5e5c00d0e8d398ac114) fix: reject BGP hold times the OPEN message can not carry
+* [`6317e519c`](https://github.com/siderolabs/talos/commit/6317e519cbbfc06b43ce25e5d8e085a9b0e0800b) fix: serve logind D-Bus broker clients independently
+* [`8ec1a668a`](https://github.com/siderolabs/talos/commit/8ec1a668a79bd928dfd0808094c285fc8cbe2112) test: share closed-port helper and fix more port races
+* [`6738ba5c6`](https://github.com/siderolabs/talos/commit/6738ba5c6ca15a1695df869bf710c60fb501fded) fix: skip DRBD and network block devices in LVM status scans
+* [`831b6a749`](https://github.com/siderolabs/talos/commit/831b6a749fa06619d9b524aea881af775285c1e4) test: fix toctou in container probe tests
+* [`f982b7f4f`](https://github.com/siderolabs/talos/commit/f982b7f4f0f320886dceeaa100de334e6a7e6a0f) fix: return image cache certificate generation errors
+* [`95d1059a8`](https://github.com/siderolabs/talos/commit/95d1059a8f6f268a51e5503eaf6348adb8bf190f) feat: attach virtual machine interfaces to bridges
+* [`d29d9863f`](https://github.com/siderolabs/talos/commit/d29d9863fe472cb8edc404e896019fac18c1ff6f) fix: keep foreign bridge ports enslaved across settings changes
+* [`23d2aaecf`](https://github.com/siderolabs/talos/commit/23d2aaecf5bfaa752a5590bc72a392670cd18410) feat: add trustGuestRxFilters to hypervisor VM interfaces
+* [`b04d378c6`](https://github.com/siderolabs/talos/commit/b04d378c622e25e0cffa954e4ea8f4267412f511) fix: allow two busy unmounts in TestUnmountBusy
+* [`a3f33fd58`](https://github.com/siderolabs/talos/commit/a3f33fd58ceed48dba78fe7448c5a430b661821c) fix: use multihop BFD for ebgpMultiHop neighbors
+* [`26aa41261`](https://github.com/siderolabs/talos/commit/26aa41261ddf51c9ae536241bf541213e9cd4716) fix: detach the host /proc in the sandbox namespace
+* [`a5b5d7def`](https://github.com/siderolabs/talos/commit/a5b5d7def48c1761a5e38f346f2035f8ad62c578) fix: ignore the default router in RAs on unnumbered BGP links
+* [`4f2dbf4b4`](https://github.com/siderolabs/talos/commit/4f2dbf4b47ffb8cd42a9341678a14e02481bea63) fix: do not install BGP routes over connected prefixes
+* [`a9a62344d`](https://github.com/siderolabs/talos/commit/a9a62344d662c4d4a7c5a1e2be9358bb4c30fd29) fix: retry failed routes without restarting RouteSpecController
+* [`52a8d1a7e`](https://github.com/siderolabs/talos/commit/52a8d1a7eeefa881a2d344a34fd6ff1af7b33477) fix: install IPv6 routes from numbered peers via the global next-hop
+* [`5f19890ce`](https://github.com/siderolabs/talos/commit/5f19890cea631ab7f3b48db08e2edeb30eeff6fb) feat: container healthcheck controllers
+* [`4f5839724`](https://github.com/siderolabs/talos/commit/4f58397243b7dc8f82df7323e4b68a9314dbc379) fix: keep healthy BGP instances running when one fails
+* [`5b50de7d9`](https://github.com/siderolabs/talos/commit/5b50de7d978e3b5cbfe1bdf1c8a4c0fbd0f374d4) feat: add log level configuration for host DNS
+* [`b292f3d59`](https://github.com/siderolabs/talos/commit/b292f3d595d37b3e09e94b2e5cc88a1495e9d103) fix: keep the peer ASN in AS_PATH with a neighbor localASN
+* [`be1c3f51a`](https://github.com/siderolabs/talos/commit/be1c3f51aec3e70a54a17cac7414a6af5b730b92) fix: retry busy unmounts without stalling the mount controller
+* [`dc26b8da5`](https://github.com/siderolabs/talos/commit/dc26b8da5ba5446e1aff35667e777fb69eee7028) feat: add IPv6 addresses for the default DNS resolvers
+* [`ba4a88b62`](https://github.com/siderolabs/talos/commit/ba4a88b62b803118159b0df3027544c6cdd4032c) feat: provision writable disks from images
+* [`f0a81e1b8`](https://github.com/siderolabs/talos/commit/f0a81e1b8bdf82ef627795126b84b2e596a8d2d1) fix: pids ctrl enoent on extension pids at boot
+* [`0cd2d52f4`](https://github.com/siderolabs/talos/commit/0cd2d52f4c68fe3a0ee6e5632f546163c75d4c9f) fix: write extension service config files to a detached tmpfs
+* [`768ed463e`](https://github.com/siderolabs/talos/commit/768ed463e7bdf07a826e954beeb11d3d9db64bb2) fix: data race between test fixtures in tests
+* [`5cb1e1e3e`](https://github.com/siderolabs/talos/commit/5cb1e1e3e676c084cafa5d72972bb4d1078e7984) fix: extend host namespace PID resolving to Talos containers
+* [`fc19013ad`](https://github.com/siderolabs/talos/commit/fc19013ad65deee743cd5bc38e9ceb052abfd7fe) feat: update runc 1.5.3, NVIDIA LTS and CNI plugins
+* [`a86379405`](https://github.com/siderolabs/talos/commit/a8637940567f4377d513567206da10fed279ac27) fix: keep xfs.UnixRoot path resolution inside the root
+* [`1b3f25828`](https://github.com/siderolabs/talos/commit/1b3f258286ca9f049f1ca4247997b1cf109a1e40) fix: set nosuid, nodev and noexec on detached mounts
+* [`fc3ec59c5`](https://github.com/siderolabs/talos/commit/fc3ec59c554e5e0980de913de0bd69c36d4821a4) feat: set pids.max for ctrs, vms, and sys. ext
+* [`7a250d13b`](https://github.com/siderolabs/talos/commit/7a250d13b850c6d8f2b2cddf4c6ebfbd3eedbb40) fix: exempt ICMPv6 Neighbor Discovery from KubeSpan forced routing
+* [`b8f7d486f`](https://github.com/siderolabs/talos/commit/b8f7d486f38324d2a2bf4a48ac125f62fec6b536) fix: reject ExtensionServiceConfig mount paths without a file name
+* [`6d1069297`](https://github.com/siderolabs/talos/commit/6d1069297915109129663cda47b96bfef8d3aeaa) feat: containers support readonlyrootfs
+* [`32fbe54fa`](https://github.com/siderolabs/talos/commit/32fbe54fa59923d0b0d60ef1c5951342d47f3d9a) feat: add NVMe firmware flashing and dispatch registry
+* [`47d103d47`](https://github.com/siderolabs/talos/commit/47d103d47f71982f3e1c13beef77f3a1ba3f5c19) test: speed up container suite short mode
+* [`2fd19f0fb`](https://github.com/siderolabs/talos/commit/2fd19f0fbd1d58c73512052f249e589b893ac69d) fix: correct the schema examples URL in the cgroups command help
+* [`38a87ec87`](https://github.com/siderolabs/talos/commit/38a87ec8730fde013c0359a54efec52ea4ef8a52) feat: report MDArrayStatus for MD arrays with no RAIDArrayConfig
+* [`790ef2ed4`](https://github.com/siderolabs/talos/commit/790ef2ed4c157f8194f57cea4273c7255b3a8819) fix: list the psi preset in the cgroups command help
+* [`12f86f40b`](https://github.com/siderolabs/talos/commit/12f86f40b3858c354589827af605d31771ad55ef) feat: show io.weight, io.latency and io.max in the io cgroup preset
+* [`f3aaf6343`](https://github.com/siderolabs/talos/commit/f3aaf63431f08b5fff7a42daccd35a46b2eacaa4) chore: bump Go dependencies
+* [`b6df6ea26`](https://github.com/siderolabs/talos/commit/b6df6ea269ba6c823f3b2e937311eb021e8df442) feat: update CoreDNS to 1.15.0
+* [`14b2e87bb`](https://github.com/siderolabs/talos/commit/14b2e87bbf8250cdffaa992b5597e7bd6be74f12) chore: bump hypervisor-related deps
+* [`1b9545f3c`](https://github.com/siderolabs/talos/commit/1b9545f3ca33adb47dc82784ac59fce286a60a85) test: update test dependencies
+* [`ca4d8fa93`](https://github.com/siderolabs/talos/commit/ca4d8fa93dcc4a663de8e3405d11ec292bf84817) fix: set CPU weights for the remaining system cgroups
+* [`987903dcc`](https://github.com/siderolabs/talos/commit/987903dcc713e25e3586457e76326a0e43b44faa) feat: refactor etcd config to be multi-doc
+* [`cdad69f15`](https://github.com/siderolabs/talos/commit/cdad69f15553e31fa9cf9cd5b032020c19db9d65) fix(security): label STATE on disk with system_state_t
+* [`9fe7bbe1d`](https://github.com/siderolabs/talos/commit/9fe7bbe1de4995d1af1e72cf9f65f1306e1cd93c) fix: log lifecycle service actions to console
+* [`a92f3fe61`](https://github.com/siderolabs/talos/commit/a92f3fe61e75d729275195c49f9abe5becb56f16) feat: update Go to 1.27.4 and Linux to 7.3.4
+* [`681951270`](https://github.com/siderolabs/talos/commit/681951270c2377c128387f78b40558073c27e855) fix: don't zero the discovered volume partition offset
+* [`19df1db27`](https://github.com/siderolabs/talos/commit/19df1db27e88c2a13b99c5ed0b7fc03b653787bc) fix: wait for control plane static pods during Kubernetes CA rotation
+* [`1ddf03490`](https://github.com/siderolabs/talos/commit/1ddf03490e5f8b0f6278c0f51e45f33043bfc575) test: don't let a single OOM kill block the OOM test settle wait
+* [`8242a1bb7`](https://github.com/siderolabs/talos/commit/8242a1bb7010236b782c28abcb195b010cb50627) fix: let the kubelet kill leftover runc init processes
+* [`8d4046433`](https://github.com/siderolabs/talos/commit/8d4046433f72a0141d3cd90b1f142035f58563b1) fix: use absolute cgroup path for the debug session
+* [`3e36bec2f`](https://github.com/siderolabs/talos/commit/3e36bec2f573efc4b243fcbd87ef0ce7de6e2912) release(v1.15.0-beta.0): prepare release
+* [`8d97c0406`](https://github.com/siderolabs/talos/commit/8d97c04067a7d560f6ba4001d13c4c8e5ea40982) test: wait for container volumes to be unmounted on cleanup
+* [`7fcafd490`](https://github.com/siderolabs/talos/commit/7fcafd4904719c35ab1f68e1eb395b9a78124e40) fix: keep container-held volume mounts secure
+* [`94a802818`](https://github.com/siderolabs/talos/commit/94a802818634857cab7f97492129a8860c7d4231) fix: add new edge type to the controller dependencies API
+* [`a989a9785`](https://github.com/siderolabs/talos/commit/a989a9785ecadfc0934924a601968b6e18e11fa0) fix: allow CPU-only kube-reserved enforcement with a kubepods limit
+* [`171a6beb7`](https://github.com/siderolabs/talos/commit/171a6beb759d6207be47627fbe42c8ee5ce3a314) fix: warn when the kubepods memory limit exceeds host memory
+* [`cd490a203`](https://github.com/siderolabs/talos/commit/cd490a203067e819aed530332150793151b684b4) fix: parse VM host ID lists the way libvirt does
+* [`beae0dda6`](https://github.com/siderolabs/talos/commit/beae0dda61cb7f5ee02c44242954be165b9b8a96) fix: retry NUMA topology snapshots raced by hotplug
+* [`77dd21531`](https://github.com/siderolabs/talos/commit/77dd2153164f2b3b414cfd3067ca03d8e0d24e40) refactor: read NUMA node memory without cAdvisor
+* [`1a40aa8a1`](https://github.com/siderolabs/talos/commit/1a40aa8a1e766ed7d6b98d239c97b44544c2780c) fix: give the mdadm runtime map directory a dedicated SELinux type
+* [`1493f0e78`](https://github.com/siderolabs/talos/commit/1493f0e78f836d4ec86fd00c09947019c306969a) docs: consolidate Talos Containers release notes
+* [`90ebf9533`](https://github.com/siderolabs/talos/commit/90ebf953336f248905481f881d9378e298abe065) chore: remove unused CPU partition coordinator
+* [`93bcc6f21`](https://github.com/siderolabs/talos/commit/93bcc6f2116e9c02f57f818e15b1884f3b922cda) chore: move NUMA helpers out of export_test.go
+* [`97e6bc594`](https://github.com/siderolabs/talos/commit/97e6bc594c93bbc6f12ab7ab1fbfc2477b2a5dd2) fix: release kobject watcher blocked on a full event channel
+* [`7cd3bfa49`](https://github.com/siderolabs/talos/commit/7cd3bfa4980e8ab4e7f8eaf3866830def1f45c16) feat: containers restart policy
+* [`08e307d42`](https://github.com/siderolabs/talos/commit/08e307d42fa53bb3ecedeee6760e795cc73614f3) refactor: storagepool reports vol name
+* [`748a72c99`](https://github.com/siderolabs/talos/commit/748a72c9924f3eff0ee73d0391d9860c1810b9d7) refactor: contentlibrarystatus reports vol name
+* [`e33bdbee3`](https://github.com/siderolabs/talos/commit/e33bdbee3fbb81a03792152b281193cf72aef1e3) fix: censor the output of the imager
+* [`aa6dc7340`](https://github.com/siderolabs/talos/commit/aa6dc73402da8f334589bfc9514fadbec90d375f) chore: update go-ipmi library with fixed table renderer
+* [`e078de4f6`](https://github.com/siderolabs/talos/commit/e078de4f672124158e9e31077298d8c8b74ad945) feat: bring in NTSYNC module
+* [`1b20c20e7`](https://github.com/siderolabs/talos/commit/1b20c20e73a3958215cea5b35a4dd23bd9314489) chore: replace hcloud-go with a minimal Hetzner Cloud API client
+* [`48c7a29f3`](https://github.com/siderolabs/talos/commit/48c7a29f305625759b6db276cba52d564b7123be) chore: download extra manifests with net/http instead of go-getter
+* [`b524ea711`](https://github.com/siderolabs/talos/commit/b524ea7114afa981f7389c56a7393a49479cd7a1) chore: bump go-pcidb to v0.3.5
+* [`b11154ec7`](https://github.com/siderolabs/talos/commit/b11154ec74147335f888bdb73b82c182e687e4e7) chore: use go-kubernetes inventory package in machined
+* [`cc8fb27ab`](https://github.com/siderolabs/talos/commit/cc8fb27abbbeebc155fe965811ef14416bb63e91) chore: build the default HTTP client transport lazily
+* [`e9f9602db`](https://github.com/siderolabs/talos/commit/e9f9602dbd4732750b659f15c90aaf27b9ded6c0) chore: exclude SideroV1 auth from machined with a build tag
+* [`fe8701b11`](https://github.com/siderolabs/talos/commit/fe8701b11b550e093dc58df98753d8c7d69f5cbc) chore: verify image signatures with sigstore-go directly
+* [`56609b6e3`](https://github.com/siderolabs/talos/commit/56609b6e3e2c277f614adc8b652632599c83c7b3) chore: build AWS IMDS client without SDK default config
+* [`30088aa58`](https://github.com/siderolabs/talos/commit/30088aa58591cfc756df4beede2a3951ac1f9450) chore: rewrite the HostDNS proxy and cache code
+* [`0297b7e94`](https://github.com/siderolabs/talos/commit/0297b7e943f5eacbe14be896a5b065b02dbc6e3c) fix(security): let machined kexec into the new kernel
+* [`cb3481392`](https://github.com/siderolabs/talos/commit/cb3481392fab4eaf84958e57b87c00ec6152cb78) fix: mask the SideroLink join token
+* [`81917ee9d`](https://github.com/siderolabs/talos/commit/81917ee9de88919bc821d5d18c8ecf23a16eb880) fix: add missing generation flags to machineconfig gen
+* [`257877c76`](https://github.com/siderolabs/talos/commit/257877c76611e3e9f13043cfacd13c4591a3103d) fix: drop architecture constraints from affinity rules
+* [`6bcc0fd3f`](https://github.com/siderolabs/talos/commit/6bcc0fd3f76c7af3876757160a8cc8d27257bc62) fix: optimize memory allocations in the process list code
+* [`0e965adf7`](https://github.com/siderolabs/talos/commit/0e965adf78725cc555a3371faceac7d708eb859a) fix: optimize std compression for in-memory circular buffers
+* [`d491d73bd`](https://github.com/siderolabs/talos/commit/d491d73bd12e4e09c82c650ba38de4ca25d324a2) fix: disable tablewriter package cache
+* [`8214450d0`](https://github.com/siderolabs/talos/commit/8214450d0c900d954fd241bc842da0ae7fffc441) fix: provide CEL expression parsing and caching
+* [`279002b8a`](https://github.com/siderolabs/talos/commit/279002b8a89aa1c35c79cad5e9dc515d5f7ca451) fix: optimize allocation in the OOM controller
+* [`d116e289e`](https://github.com/siderolabs/talos/commit/d116e289e97b55b51e4474ab31f0c22bfe6bb11d) chore: add additional optimizations for CEL expressions
+* [`1d9bee274`](https://github.com/siderolabs/talos/commit/1d9bee2741e81476512c3106501db7841d241696) fix: rewrite EtcFileController as QController
+* [`bf0810563`](https://github.com/siderolabs/talos/commit/bf0810563b18c8b2a8a5cc7a011b66457eb88637) fix: optimize platform config store controller
+* [`5fe1ba0b3`](https://github.com/siderolabs/talos/commit/5fe1ba0b379a5b65b1f421d8e73621bb44212bae) fix: copy hwdb without allocating it
+* [`ab967ebc8`](https://github.com/siderolabs/talos/commit/ab967ebc88251cc71a6ccf183604d1bf7ef0282f) feat: implement static endpoints list
+* [`f11167715`](https://github.com/siderolabs/talos/commit/f111677150ff9c6cf5913c4b84e72cdbd141a343) feat: add KubePrism /readyz check
+* [`34981c560`](https://github.com/siderolabs/talos/commit/34981c560878252eec10c7517fab23f222deca35) chore: drop image pull/list legacy from talosctl
+* [`c987d5b7b`](https://github.com/siderolabs/talos/commit/c987d5b7b62ad1029fe9526c216ae7bf3a52b070) feat: update Kubernetes to 1.38.0-beta.0
+* [`d8b8ae323`](https://github.com/siderolabs/talos/commit/d8b8ae323896729086febdaa06e3358e285c6aea) test: speed up hv power api tests
+* [`feede9984`](https://github.com/siderolabs/talos/commit/feede998444132d25aba5cb48551a600f6186a34) feat: update pkgs & tools
+* [`938f1823a`](https://github.com/siderolabs/talos/commit/938f1823a269d881af8c8cb05aae376650e02df6) feat: container seccomp profile config support
+* [`d3f578f3e`](https://github.com/siderolabs/talos/commit/d3f578f3e949ab4040a876819cca8fe5cb231cd5) chore: bump go-eventlog, patches GO-2026-6893
+* [`d04aa46bd`](https://github.com/siderolabs/talos/commit/d04aa46bda3891e51ef98ad0a13b3c18255738d7) fix: use the image pull returned reference for upgrade
+* [`a3a60a768`](https://github.com/siderolabs/talos/commit/a3a60a76813159c0348cb927ca6ebc1d483364db) feat: disable SELinux categories by default
+* [`450054262`](https://github.com/siderolabs/talos/commit/45005426249721939e705e8e0e46444076a6958d) fix: sync unpacked image layers to disk
+* [`f5c9f0fc2`](https://github.com/siderolabs/talos/commit/f5c9f0fc25cf5629e37837cb4063fbd2c4be7b99) test: fix finalizer race in storage pool volume outage tests
+* [`81ea0103d`](https://github.com/siderolabs/talos/commit/81ea0103dee9d8fc4709a311b3b0989d8f49e0a4) chore: split unit-test actions
+* [`685520d7c`](https://github.com/siderolabs/talos/commit/685520d7c875cc9b2baaa52d9f98301ee8aa2cb4) fix: print detected upgrade image to stderr
+* [`26cebd683`](https://github.com/siderolabs/talos/commit/26cebd683e90349968129e43adda2aafea0daf3b) fix: avoid data race in block device inotify watcher
+* [`abcbc2aca`](https://github.com/siderolabs/talos/commit/abcbc2aca6804edfe5aad952f33e6ab87bee817d) feat: integrate new inmem state
+* [`f6e5ac353`](https://github.com/siderolabs/talos/commit/f6e5ac353fca1ce683b4dc97310db316ab2c8b9c) feat: automatically detect the install image on upgrade
+* [`a87dccb68`](https://github.com/siderolabs/talos/commit/a87dccb68fc6d83b9b708a40eaaec572a9fabf4d) feat: implement service healthcheck startup probes
+* [`4d505d50b`](https://github.com/siderolabs/talos/commit/4d505d50b210c6eebd093839d6d98977f35cd32f) fix: use aescbc provider for AES-CBC key in etcd encryption config
+* [`bed7f6ad7`](https://github.com/siderolabs/talos/commit/bed7f6ad79606e7ca610f9ee64102681bc87ba71) test: widen random dummy link names in network tests
+* [`2d3ca46b8`](https://github.com/siderolabs/talos/commit/2d3ca46b81663772a8d54e15e45d10d8fbbc4615) test: wake the disk controller after rewriting a pending request
+* [`e5eb8ab2a`](https://github.com/siderolabs/talos/commit/e5eb8ab2ac8abb95a4657d1bd7249d309e8b5db0) test: fix most frequent unit-test flakes
+* [`cced78bf9`](https://github.com/siderolabs/talos/commit/cced78bf9a4c9667b454ecf17a0248e8d331c865) test: cover copied VM media across source deletion and reboot
+* [`deaff1719`](https://github.com/siderolabs/talos/commit/deaff1719ca6eec6fe97845ef9794e1c8d63fe7f) feat: provision VM media and cloud-init in storage pools
+* [`cddb14e1d`](https://github.com/siderolabs/talos/commit/cddb14e1dd1a41c9f00c917d60a234ce97485ae2) feat: reconcile storage-pool copy requests and progress
+* [`567bd9a08`](https://github.com/siderolabs/talos/commit/567bd9a0817540b4e7f8a478ebf92bf9df89b51b) feat: add independent libvirt storage copy primitives
+* [`3049c7fba`](https://github.com/siderolabs/talos/commit/3049c7fbaf1b10608b7e35f777e8620be21ef1e4) feat: expose immutable content-library objects through the API
+* [`eb27be842`](https://github.com/siderolabs/talos/commit/eb27be842ce4e038dbe796fc3594ce6a6249197e) feat: add immutable content-library object storage
+* [`904e985ba`](https://github.com/siderolabs/talos/commit/904e985bae9593b87bae0938b709700bba663516) fix: update the trustd EKU OID
+* [`a351c2417`](https://github.com/siderolabs/talos/commit/a351c241760281d8afaf3526fe09805a21ebfc05) fix: build darwin integration tests
+* [`54dc4bb1c`](https://github.com/siderolabs/talos/commit/54dc4bb1cb8da3656c5404a71c27f78d9c4e5578) fix: parse space-separated cpufreq CPU lists
+* [`f3e61651c`](https://github.com/siderolabs/talos/commit/f3e61651cb96d54ed839ec298f621b5042afc180) chore: optimize qemu settings
+* [`406dc4d54`](https://github.com/siderolabs/talos/commit/406dc4d545d5dc101d70fa3260e036edf6c7243f) fix: bump go-blockdevice to 2.0.37
+* [`9929d176a`](https://github.com/siderolabs/talos/commit/9929d176a4d4ecb752b7d85bbec6bd2bc136b5c5) feat: multi-doc SeccompProfileConfig
+* [`837feeaae`](https://github.com/siderolabs/talos/commit/837feeaaecdb6b033e3d4f0d94622143ac18875e) fix: ctr added caps for non-root user
+* [`1a5802d6c`](https://github.com/siderolabs/talos/commit/1a5802d6c04b591844dc911c4481986c9574b9ee) test: run downgrade failure test against several installers
+* [`ff348819e`](https://github.com/siderolabs/talos/commit/ff348819e49a3192d45a98e3b50b84d998939356) fix: deliver mdadm monitor events written to stderr
+* [`6d2f793b7`](https://github.com/siderolabs/talos/commit/6d2f793b7efffa95177db2fcc298864ca7797a27) feat: configurable stop timeout for containers
+* [`d1ea53644`](https://github.com/siderolabs/talos/commit/d1ea53644018a5833538a1562684001cff362ab6) feat: report raid sync action and mismatch count for LVM volumes
+* [`653526bb4`](https://github.com/siderolabs/talos/commit/653526bb46315bac47a50250917dfdc33a9fcb0d) feat: report raid sync and health in LVM logical volume status
+* [`ab534fcfa`](https://github.com/siderolabs/talos/commit/ab534fcfa3157f8fd12731c68f231bb29420cfbd) fix: issue trustd server certificate with extended key usage
+* [`9597feb9b`](https://github.com/siderolabs/talos/commit/9597feb9b287255285246030ad165f5a7c310335) fix: generate the Talos client certificate with a skew in the past
+* [`1e1d77ef9`](https://github.com/siderolabs/talos/commit/1e1d77ef99eaf063e4416e717bc836c1f973400b) feat: update Linux to 7.3.1
+* [`af83cb73c`](https://github.com/siderolabs/talos/commit/af83cb73cf4c98d4362c9182f4333e57822167a3) feat: container healthcheck configuration
+* [`bfdecead2`](https://github.com/siderolabs/talos/commit/bfdecead20663fd47e5866a6a3636b096906972c) refactor: containerconfig lifecycle subtree
+* [`ddd886fbb`](https://github.com/siderolabs/talos/commit/ddd886fbb1f75b53202a386a1994982f2c0209bc) feat: support customizing kube-network-policies args
+* [`045fe25eb`](https://github.com/siderolabs/talos/commit/045fe25eb1c5831d0b319bf29bac7aee7496523e) feat: add eBGP multi hop option on bgp peer
+* [`b97df3ae7`](https://github.com/siderolabs/talos/commit/b97df3ae7b0f1ace88dccf7f25a96e7c5a4b5886) fix: skip logical links when matching OpenStack interfaces by MAC
+* [`21f8b35a0`](https://github.com/siderolabs/talos/commit/21f8b35a02058fc475a7fe0bd9a507099710ae45) chore: update yaml library to rc.8
+* [`65d3235d8`](https://github.com/siderolabs/talos/commit/65d3235d832106e65234b324316b50bf5328e542) fix: scale down memory protection on small machines
+* [`13f26d6a5`](https://github.com/siderolabs/talos/commit/13f26d6a5852274d13cb0763435e946c01bc3386) feat(security): give privileged containers a SELinux domain of their own
+* [`a82dac349`](https://github.com/siderolabs/talos/commit/a82dac3497654713965d1ff22ffd8237e336141a) fix: pad NoCloud seed ISOs for BusyBox detection
+* [`bd5867569`](https://github.com/siderolabs/talos/commit/bd58675696f26016289fccf54147884d876440e4) feat: update go-talos-support for resource redaction
+* [`058d555ee`](https://github.com/siderolabs/talos/commit/058d555ee77bd63da267284104d05ec2c3539322) fix: allow the kernel usermode helper in SELinux enforcing mode
+* [`a1920121c`](https://github.com/siderolabs/talos/commit/a1920121c915a70d9c0ad7211dd665b8681c409c) feat: support BGP MD5 authentication password
+* [`42e6ca03a`](https://github.com/siderolabs/talos/commit/42e6ca03a7619c04e08a4c09f8be1234d3f383cd) feat: add configFiles property into KubeCredentialProviderConfig
+* [`ea422cdfc`](https://github.com/siderolabs/talos/commit/ea422cdfcce6dbbda2f2ba4e93f56afc87eb91b2) feat: allow containers to disable seccomp explicitly
+* [`36217dd34`](https://github.com/siderolabs/talos/commit/36217dd34edd4bb169ae80163e18721f72eba753) test: cover exact-serial mirror selection and rejoin
+* [`888e75c2c`](https://github.com/siderolabs/talos/commit/888e75c2c5d2e5ed795a9f25190ade17931f7916) feat: add support for kubeconfig in Kubernetes authn & authz configs
+* [`ad77fa01b`](https://github.com/siderolabs/talos/commit/ad77fa01b6db8a0a122bd864148b0ebf17542726) feat: hand raw volumes to containers as block devices
+* [`cb0936a4c`](https://github.com/siderolabs/talos/commit/cb0936a4c58e80ff4a401d50f102ad1e0d05ab56) fix: open the files of pkg/xfs roots with O_CLOEXEC
+* [`f2a7d7302`](https://github.com/siderolabs/talos/commit/f2a7d730286eb0d2f292adc011947b1696609b02) feat: filter destination IPs of incoming packets
+* [`e89db1cd6`](https://github.com/siderolabs/talos/commit/e89db1cd68a92f641e4fd233029dd9c5acbd12c9) fix: ctr entrypoint,arg merge on config patch
+* [`05598a9f9`](https://github.com/siderolabs/talos/commit/05598a9f92ea96990d369c412e2b83ce15b5fe25) fix: rollback alpine version
+* [`7d13dcf06`](https://github.com/siderolabs/talos/commit/7d13dcf06d013bc1ca3c43c8eea0b5b1e305dc2a) feat: update Kubernetes to 1.38.0-alpha.3
+* [`eb79cd9ac`](https://github.com/siderolabs/talos/commit/eb79cd9ac4acfaa5f150d4a5e332ff3194c65ad9) feat: correct sensitivity or the resources
+* [`7d1cc0b18`](https://github.com/siderolabs/talos/commit/7d1cc0b18991a2823cec1261be40789b27c168e4) fix: prevent ctrs with non-numerical user/group
+* [`7e5585cee`](https://github.com/siderolabs/talos/commit/7e5585cee348c090611e37c0fd870a16c1f4c1b6) refactor: support more vol kinds container mounts
+* [`da750b215`](https://github.com/siderolabs/talos/commit/da750b2159f6af7162e92d4aacc5201cd542dbf0) feat: deprecate the fields of the Talos API client
+* [`4a68953a0`](https://github.com/siderolabs/talos/commit/4a68953a0ea3eecbc743646411cfb477b82fb8fb) fix: expand IPv6 wildcard addresses in image cache mirror patches
+* [`dfb38dce1`](https://github.com/siderolabs/talos/commit/dfb38dce1ee8d50ae48478dd72708726794bd6d2) chore: fix a few flaky tests
+* [`7681b3812`](https://github.com/siderolabs/talos/commit/7681b38125bebfcf9edcd520496f83e22676e47c) feat: update changed BGP peers
+* [`bfac82405`](https://github.com/siderolabs/talos/commit/bfac82405cccee82d0cbdd2e0340c20bc4a3fb1e) refactor: use the InspectService client accessor
+* [`58a77902c`](https://github.com/siderolabs/talos/commit/58a77902cd3fd474d71e34df1a3fde4780624825) refactor: use the ContentLibraryService client accessor
+* [`4e0ab9c33`](https://github.com/siderolabs/talos/commit/4e0ab9c3352687e893aa6bf7421251543951c155) refactor: use the LifecycleService client accessor
+* [`3d11eb566`](https://github.com/siderolabs/talos/commit/3d11eb566b7518c58fd709e6bb28dcb6f9cac67e) refactor: use the HypervisorService client accessor
+* [`f9360f582`](https://github.com/siderolabs/talos/commit/f9360f58285dc1045e81d7a9420e05c02c3b0939) refactor: use the DebugService client accessor
+* [`c41a46c26`](https://github.com/siderolabs/talos/commit/c41a46c26ff339c4db3d2451c25262abe31b1cae) refactor: use the ImageService client accessor
+* [`54e6f1825`](https://github.com/siderolabs/talos/commit/54e6f1825a841a74f336dad20b101988b4c03b1f) refactor: use the MDService client accessor
+* [`95165ab37`](https://github.com/siderolabs/talos/commit/95165ab3794f29f9646b5395e9907b5e7bef85c6) refactor: use the LVMService client accessor
+* [`d28417c00`](https://github.com/siderolabs/talos/commit/d28417c00d03d767c31a34abe02fa94e1d9042c6) refactor: use the MachineStorageService client accessor
+* [`6dcc9a784`](https://github.com/siderolabs/talos/commit/6dcc9a784189ccded04bf2d20d3c2650004311e1) refactor: use the MachineService client accessor
+* [`fdc5743b5`](https://github.com/siderolabs/talos/commit/fdc5743b55738790c7b8c1711914df4ff909ab99) refactor: use the State client accessor
+* [`aa82dbb8d`](https://github.com/siderolabs/talos/commit/aa82dbb8d928c3bafdaac5787b4a39deff20ade8) feat: redact the resources which carry the machine configuration
+* [`554bafce6`](https://github.com/siderolabs/talos/commit/554bafce648d7807f11469e53fb556eba0bc265f) feat: add accessor methods to the Talos API client
+* [`f2aca49fd`](https://github.com/siderolabs/talos/commit/f2aca49fdf41a4ee32e03d64f8f8d764dee0b829) feat: container privileged profile makes sysfs rw
+* [`0343d8031`](https://github.com/siderolabs/talos/commit/0343d80310d14d2d63da627e49863e800eb14b34) fix: reconnect log senders when the receiver closes the connection
+* [`8ccdc1ea3`](https://github.com/siderolabs/talos/commit/8ccdc1ea36bcc23eb6dc791f159cab10c9ad35ef) refactor: container dependson network config
+* [`889bbc383`](https://github.com/siderolabs/talos/commit/889bbc383f739b71fc7343db71b40f2cfb6ef98a) feat: bump major versions of Go modules
+* [`567501669`](https://github.com/siderolabs/talos/commit/567501669d4295370612169956945482fee90843) test: disable delegations in the development NFS server
+* [`b18b35759`](https://github.com/siderolabs/talos/commit/b18b35759cf1d77f0b98b55690b413992e31c52b) feat: support live disk expansion
+* [`3ba3d6a5e`](https://github.com/siderolabs/talos/commit/3ba3d6a5e7848cff1b4dd824ee9100ce096eb68c) feat: add an option to configure the COSI state of the client
+* [`e15f89386`](https://github.com/siderolabs/talos/commit/e15f8938617592faa551206d5cbe8af4f620971d) test: new NVIDIA chart and drivers
+* [`78fccf087`](https://github.com/siderolabs/talos/commit/78fccf087a947eed4899e201b4dd8398ae27740f) fix: use the established BGP source for numbered-peer BFD
+* [`949c92131`](https://github.com/siderolabs/talos/commit/949c9213133664d1a865e1ca37f345d124fdbb92) chore: update Go dependencies
+* [`3ea190bfa`](https://github.com/siderolabs/talos/commit/3ea190bfa84c496b08e55456ba0380b0109627e1) test: update CSI helm chart versions
+* [`15a824b2f`](https://github.com/siderolabs/talos/commit/15a824b2f7acfd17b02e797c23102fcf1f98d2b7) feat: update Flannel to 0.28.10
+* [`d8dcbf9e0`](https://github.com/siderolabs/talos/commit/d8dcbf9e03ad4eb73e4a47abe60a57d518e1bb4e) feat: introduce resource redaction into resource read API
+* [`4ed3443a4`](https://github.com/siderolabs/talos/commit/4ed3443a4a81231343a1b0e8bb59fd193777c0e9) release(v1.15.0-alpha.2): prepare release
+* [`1d22b2d81`](https://github.com/siderolabs/talos/commit/1d22b2d81a075221c14ce346067ea81f8a8e0b8e) feat: include applesmc module
+* [`edbfe0775`](https://github.com/siderolabs/talos/commit/edbfe07754a3dc6008cc8caa7b78782e99a81be2) feat: allow overriding k8s endpoint in the talosctl upgrade command
+* [`5bb33952a`](https://github.com/siderolabs/talos/commit/5bb33952abfb63878904656583d50d8675ad9278) feat: add reboot API for virtual machines
+* [`0f41f9c9a`](https://github.com/siderolabs/talos/commit/0f41f9c9a4e10655bf3c7a23b75eeafd88882e2d) feat: add start/stop API for virtual machines
+* [`f0a2553b9`](https://github.com/siderolabs/talos/commit/f0a2553b90b0e9484de031f6f554c26bb7ebf1f7) refactor: adjust the redactable.Spec for future changes
+* [`0770c5f38`](https://github.com/siderolabs/talos/commit/0770c5f386bb120a13c495f8a7d92d8d0da0ffdd) feat: add ethernet flow control
+* [`ae83d9560`](https://github.com/siderolabs/talos/commit/ae83d95606b40170e07736b03624904344d6b14f) test: verify on-demand kernel module loading end-to-end
+* [`0a913b95c`](https://github.com/siderolabs/talos/commit/0a913b95cb51bbe08fbc20bfda214f5a8818d775) feat: load kernel modules on demand via the modprobe usermode helper
+* [`38e5d8be0`](https://github.com/siderolabs/talos/commit/38e5d8be01fb2d19ceece7b4fbecefd3b1a2311a) fix: resolve link aliases in EthernetConfig and RoutingRuleConfig
+* [`369e95ebe`](https://github.com/siderolabs/talos/commit/369e95ebec9f6a7d7638d9ce8494e032642aadf3) feat: add EDAC_10NM kernel module
+* [`3a3656bdf`](https://github.com/siderolabs/talos/commit/3a3656bdfc97008951f8c9081237db517b3064c6) refactor: move all resource list to pkg/machinery
+* [`499ff580c`](https://github.com/siderolabs/talos/commit/499ff580cac0eb7c1d12d91254e2220056c927a5) test: skip VM projection tests on non-amd64 nodes
+* [`1f576d448`](https://github.com/siderolabs/talos/commit/1f576d448f01ea2d1e3017d71f4a09a4b8dcab9e) fix: race with platform accessing metadata volumes
+* [`870ebb604`](https://github.com/siderolabs/talos/commit/870ebb604ca8332f4c20b17fe803eaf168cea163) feat: update etcd to 3.7.3
+* [`e04d192b6`](https://github.com/siderolabs/talos/commit/e04d192b6ac44a8c192f8de2d90ff13d1b047a51) feat: implement RAID1 (md-raid) support in BIOS mode
+* [`fc6681a72`](https://github.com/siderolabs/talos/commit/fc6681a7274b977b0570d6c128a27404eb6b407f) fix: correctly pass hostname to the proxy in gRPC dial
+* [`7e5e8729e`](https://github.com/siderolabs/talos/commit/7e5e8729ec56271978475ce2644bc4484e5f9414) fix: ignore netlink recoverable errors in watchers
+* [`90a0ecde6`](https://github.com/siderolabs/talos/commit/90a0ecde6d8fa387b9e982b7f7c248643ddd0964) fix: pull images over HTTP/1.1
+* [`7c40a4523`](https://github.com/siderolabs/talos/commit/7c40a45235d8d37882e776c3c05334dfbe2eb5c9) fix: preserve project quotas on temporary growfs mounts
+* [`13a70e7fb`](https://github.com/siderolabs/talos/commit/13a70e7fb95f500286c26acaa6a6d39efb069df2) fix: enable memfd_class SELinux policy capability
+* [`b80589fad`](https://github.com/siderolabs/talos/commit/b80589fadf048c14bfbd2dbb6f8834f6a6a5169a) fix: preserve rejected edits in talosctl edit
+* [`53ec328dc`](https://github.com/siderolabs/talos/commit/53ec328dc4650da44bc3940c0badcd435fb38026) chore: mount git common dir into dockerized commands
+* [`868fbc0e1`](https://github.com/siderolabs/talos/commit/868fbc0e18bc8c632fba04ed1aae1723ce2806f3) test: set the swap limit for the container OOM test
+* [`7abeacc3a`](https://github.com/siderolabs/talos/commit/7abeacc3a7a5e8d7afc2f88deac9fb5d38ea4623) feat: implement swap resource limits for containers
+* [`d3cfc1809`](https://github.com/siderolabs/talos/commit/d3cfc1809e0e7a8be818ca3fb2e768827b18775f) fix: skip kexec when the kernel finds no free memory region
+* [`4f5fb57e2`](https://github.com/siderolabs/talos/commit/4f5fb57e21f48d51937b996ea30b1c75ced0960d) fix: provide proper concurrency for health checks
+* [`e40fcea78`](https://github.com/siderolabs/talos/commit/e40fcea78ba3824cd3a4ea189c474b1a8269e7cf) feat: bring in kTLS changes
+* [`2a6618b1b`](https://github.com/siderolabs/talos/commit/2a6618b1bf489f3b3d8ca32b4268a142e1548018) test: pin Cilium version explicitly
+* [`fe3aeb011`](https://github.com/siderolabs/talos/commit/fe3aeb0110ba700a501e86ddbce5263f8a2223b2) test: boot Alpine with builtin virtual machine profiles
+* [`58d177dce`](https://github.com/siderolabs/talos/commit/58d177dce33ae867b9101d37bcae0ff3594f2f29) test: add virtual machine profile XML fixtures
+* [`835a11cec`](https://github.com/siderolabs/talos/commit/835a11cecf62685b4381952e552c6624a02adeff) feat: add virtual machine hardware profiles
+* [`d7637cc31`](https://github.com/siderolabs/talos/commit/d7637cc31a765aaadba0b065704d72ab55292681) test: add a test matrix for NVIDIA 'new feature' flavor
+* [`81afbe314`](https://github.com/siderolabs/talos/commit/81afbe314abf615ed826e8ff604c5c23cb36bb3e) fix: update SELinux policy for Linux 7.3
+* [`614cd70be`](https://github.com/siderolabs/talos/commit/614cd70be37fd65e67eac5a3a512e798294bcec4) feat: update Linux to 7.3
+* [`43d061499`](https://github.com/siderolabs/talos/commit/43d061499074293a3881faf97f4d9110eced9090) fix: allow faster KubePrism recovery
+* [`943cbcdd1`](https://github.com/siderolabs/talos/commit/943cbcdd1ff6ee6a45940f1ab32af0a71fd0e17a) fix: preserve omitted CEL expressions when patching configs
+* [`0ae6963d5`](https://github.com/siderolabs/talos/commit/0ae6963d5ff31e98d4e2cc0e6ad7996a147454fc) fix: skip EFI boot entries that cannot be decoded
+* [`85c237bc5`](https://github.com/siderolabs/talos/commit/85c237bc59db94d890cacd38d6669f727a56dc36) fix: enable ACPI for BIOS virtual machines
+* [`c49fdd29c`](https://github.com/siderolabs/talos/commit/c49fdd29c17bd05765ada6891448f1834199cd04) fix: wait for inactive MD arrays before volume discovery
+* [`b064f4eb9`](https://github.com/siderolabs/talos/commit/b064f4eb91fc8cec2aafdaf462c2f306d8482bfe) test: reproduce degraded md boot array reboot
+* [`b1ba5d4d3`](https://github.com/siderolabs/talos/commit/b1ba5d4d34d01cb731b52dc4ddf38865d839931e) feat: update Linux to 6.18.57
+* [`b2dc95955`](https://github.com/siderolabs/talos/commit/b2dc959555a92411df47c177889c8a94ba7a30bd) fix: route pod CIDRs matching the KubeSpan ULA purpose byte
+* [`6788af40c`](https://github.com/siderolabs/talos/commit/6788af40ca6df6675c5b9694f8d9047f7556f25a) fix: read VMware guestinfo with SecureBoot enabled
+* [`715cfccf9`](https://github.com/siderolabs/talos/commit/715cfccf921943981d1633f31ba6b9b4e311af1c) fix: parse EFI load options with an empty description
+* [`001801dcc`](https://github.com/siderolabs/talos/commit/001801dcce5f72c741efc9d1fea25861d847dcf4) fix: high cpu usage by the bridge keepalive dummy qemu vm
+* [`10e98faa0`](https://github.com/siderolabs/talos/commit/10e98faa00ff75a91569f9decf46a34a47c07a59) chore: make vulncheck happy
+* [`d21101a99`](https://github.com/siderolabs/talos/commit/d21101a9970b41f3beeffe5a7f6957351192f233) chore: add qemu-ip-family integration suite
+* [`5d83a5690`](https://github.com/siderolabs/talos/commit/5d83a5690a80d6e036ca244f6afa038be012a8aa) fix: disable GSO offload on QEMU 10.2+
+* [`e61db1b44`](https://github.com/siderolabs/talos/commit/e61db1b448cb9f25a18334e41631c94338bbcb62) feat: update containerd to 2.3.7, Linux to 6.18.56
+* [`614c28f30`](https://github.com/siderolabs/talos/commit/614c28f306d414bcdee6e6bc9aa2a90d5145529f) fix: restrict raw disk helper to linux
+* [`da29d8b59`](https://github.com/siderolabs/talos/commit/da29d8b5943e8b9e96e80c9cf71ed2547ae85ea2) refactor: storagepool -> storagepoolconfig res naming
+* [`f806b93bf`](https://github.com/siderolabs/talos/commit/f806b93bf749da22176f245718ea51a112a8f1ad) fix: make the imager installer reproducible with system extensions
+* [`1f5a61911`](https://github.com/siderolabs/talos/commit/1f5a619118aaf51a49412d43aaecc99384698f7c) fix: ctr mount ctrl reports u-<volume id>
+* [`3e56592fc`](https://github.com/siderolabs/talos/commit/3e56592fc83a60496ade92e4f9c5732cf23ae5fb) fix: improve KubePrism load balancer recovery
+* [`63b430276`](https://github.com/siderolabs/talos/commit/63b43027679fc90af7b0d79e77ee29c47e531889) release(v1.15.0-alpha.1): prepare release
+* [`2682d461e`](https://github.com/siderolabs/talos/commit/2682d461e98fa27c393e608fea174de24297c0fa) feat: provision blank virtual machine disks in storage pools
+* [`b834e3cb6`](https://github.com/siderolabs/talos/commit/b834e3cb6ea6a0c6f2846d76bb589576dca28ce9) fix: remove the NUMANodes flag from cluster create qemu cmd
+* [`53c484f96`](https://github.com/siderolabs/talos/commit/53c484f96bd54b0d02c31f430b44eb35ba62b080) feat: configurable video device for virtual machines
+* [`340df0456`](https://github.com/siderolabs/talos/commit/340df0456e67d0c7b7ee0b8cf4734753e386a1b3) feat: bump kubernetes to v1.38.0-alpha.2
+* [`751f65514`](https://github.com/siderolabs/talos/commit/751f65514fe37f2198174703b88e769ca753975c) feat: show guest VM IPs from qemu-guest-agent
+* [`3e41f2501`](https://github.com/siderolabs/talos/commit/3e41f2501d0440972cfd3188c20adba67690aaa0) feat: bump deps
+* [`b9e82ebdc`](https://github.com/siderolabs/talos/commit/b9e82ebdcf950819fcf9942c9f94dc18924524f8) fix: vm console queue overflows on read
+* [`3c0838b39`](https://github.com/siderolabs/talos/commit/3c0838b392d30403e8014380ad16522305ca878e) test: isolate concurrent IPv4 route scope fixtures
+* [`0e17fa324`](https://github.com/siderolabs/talos/commit/0e17fa3246e742844fb621978a22db3cfb67dfe8) test: bound NUMA reconciliation triggers by suite lifetime
+* [`ee6a6bd8a`](https://github.com/siderolabs/talos/commit/ee6a6bd8a64214282831d7de42839fed29ac01b3) test: synchronize VNC cancellation coverage
+* [`b5f476dda`](https://github.com/siderolabs/talos/commit/b5f476ddac895cce9c3bd07c365290bb91a29cfe) feat: reconcile CPU partition policy
+* [`df0193f5e`](https://github.com/siderolabs/talos/commit/df0193f5ee8c09f4e1e7e55b61315afc60c8b8de) feat: add authenticated VNC access to virtual machines
+* [`b4178e11a`](https://github.com/siderolabs/talos/commit/b4178e11ae5971cbf6bed71c9b0e447866b7012e) test: distinguish concurrent foreign route fixtures
+* [`44c569644`](https://github.com/siderolabs/talos/commit/44c569644d8f0780747fb665185fe91fdb886db0) chore: add VM serial console release notes
+* [`4e2e4f308`](https://github.com/siderolabs/talos/commit/4e2e4f3080263005f23a0b350f20e291607f0be8) feat: add host NUMA topology and validate VM placement
+* [`b277651ca`](https://github.com/siderolabs/talos/commit/b277651ca2766621b2873c30df9eddcecb4c1fcc) feat: attach qemu-guest channel to virtual machines
+* [`051a4bf6d`](https://github.com/siderolabs/talos/commit/051a4bf6d7099e1c2faac35809dd4770a7e5a080) test: wait for device removal before testing disk recreation
+* [`04dde9148`](https://github.com/siderolabs/talos/commit/04dde9148412a96eae772e8bd13e87ee909c81f0) test: make DNS bind failure independent of interface addresses
+* [`4948088b0`](https://github.com/siderolabs/talos/commit/4948088b0429fa1086c0a36ddbdad6fd36cc59a6) feat: add aggregate workload memory limits
+* [`1227b2b84`](https://github.com/siderolabs/talos/commit/1227b2b842e204a7093833460603059cc3f6d2fa) feat: provision cloud-init seed assets for virtual machines
+* [`8fca67333`](https://github.com/siderolabs/talos/commit/8fca673334e5a6f58772a79a506a9a887c880837) test: talos container status coverage
+* [`5ca54ad2e`](https://github.com/siderolabs/talos/commit/5ca54ad2e82e7f59f03f422c7b90b395ebf7c86e) feat: plan safe CPU partition updates
+* [`eb958e61e`](https://github.com/siderolabs/talos/commit/eb958e61eacf0426043205a4e902d739dc6da61b) test: improve hypervisor unit tests stability
+* [`4194ca142`](https://github.com/siderolabs/talos/commit/4194ca1426e005b07d4401c39a6bffb4d2d1f1dc) feat: persist VM serial logs and add explicit log kind selection
+* [`527a272c5`](https://github.com/siderolabs/talos/commit/527a272c597e2415c3a285b5b92df6c897bb7380) feat: content lib. locking, vm resource chaining
+* [`cf07b8a7f`](https://github.com/siderolabs/talos/commit/cf07b8a7f3f1e65dda4ec3f8c31f3b3e512c5dbc) feat: impl. VirtualMachineConfig - guest
+* [`e18d5ce09`](https://github.com/siderolabs/talos/commit/e18d5ce093d98f6076f220dbf88bc4dc45be7651) feat: add CPU partition cgroup operations
+* [`6b1edb94d`](https://github.com/siderolabs/talos/commit/6b1edb94d01a00041af24b786f234aad7b0d0a62) test: boot stock Alpine ISO over serial console
+* [`3663614ba`](https://github.com/siderolabs/talos/commit/3663614ba772f02acce10ed0d06405d48e8f5b2d) feat: rework route configuration
+* [`da3c10225`](https://github.com/siderolabs/talos/commit/da3c10225b5cd2d8960f2b5c9a8bbeb8c1e4f18a) fix: clean up mountpoints on unmount
+* [`738f1ab8f`](https://github.com/siderolabs/talos/commit/738f1ab8f7185c7a3b73ae1ed8f88f1b3f9e02e2) fix: roll back stacked try configs to the config before the first try
+* [`e880b96c0`](https://github.com/siderolabs/talos/commit/e880b96c0cb450aea8418682bf72948f3ccca51e) feat: add CPU partition configuration
+* [`bdfe7bd2b`](https://github.com/siderolabs/talos/commit/bdfe7bd2beea1c929c2b630775618eb33edbae9a) test: coverage for explicit vm stop, before delete
+* [`d63f6c38b`](https://github.com/siderolabs/talos/commit/d63f6c38bc1fce60d1afb20be4a809592bb6f17e) feat: add CPU partition resource types
+* [`a5aa41488`](https://github.com/siderolabs/talos/commit/a5aa414883d7bf46317fd299152eb9c218de62ab) test(ci): add hypervisor short pipeline
+* [`e7b50c50d`](https://github.com/siderolabs/talos/commit/e7b50c50d9b1709778a11749e221654d7db42420) feat: vm disk provisioning from iso
+* [`7396302ba`](https://github.com/siderolabs/talos/commit/7396302bafea72946e4c3bc81aaa45f5c6c3c082) feat: set vm domaincpu to host-model
+* [`83a80df90`](https://github.com/siderolabs/talos/commit/83a80df9057b5e1b16e0cbd480230416b9aa123f) fix: verify the claim for the legacy bundle image verification
+* [`95c86b810`](https://github.com/siderolabs/talos/commit/95c86b8100b06f43a8ee603f41ec0e00da558d6b) fix: correct handling of DHCP changing address
+* [`e1386c60d`](https://github.com/siderolabs/talos/commit/e1386c60db3c687ff2c90f1a4e80308a22d83c6e) fix: image verification test
+* [`b77b8b8bc`](https://github.com/siderolabs/talos/commit/b77b8b8bc8d5e599ca4186adca299c0caba01ea4) feat: add hypervisor VM serial console streaming
+* [`87e039ea9`](https://github.com/siderolabs/talos/commit/87e039ea967f8a9014197a711c77b97ce67d2080) fix: make GenerateClientConfiguration API work in K8s-less mode
+* [`bf9d68ed6`](https://github.com/siderolabs/talos/commit/bf9d68ed69c1c690fe2cda947e0160dd56dfd24a) feat: update Kubernetes to 1.38.0-alpha.1
+* [`a003bd22b`](https://github.com/siderolabs/talos/commit/a003bd22bb9a8261c72227eaa9bb021c3d273984) fix: restore source names for pseudo filesystem mounts
+* [`b3736b9a9`](https://github.com/siderolabs/talos/commit/b3736b9a92c44c9863b7f608af81ef337efc41e6) fix: network on azure (and might fix some other platforms)
+* [`41e63cb24`](https://github.com/siderolabs/talos/commit/41e63cb241463eece15b6b914cbe049d21402175) fix: skip impersonation tests without Kubernetes
+* [`ef5bdc8dc`](https://github.com/siderolabs/talos/commit/ef5bdc8dcd1bc7adcd4422d7322589aa3c757d74) fix: gate libvirt dial on virtqemud readiness
+* [`53fa44cbf`](https://github.com/siderolabs/talos/commit/53fa44cbfa6f3dc92d0784db9dea0b65404b5dae) fix: add validation for the PTP device name
+* [`b6a32fc16`](https://github.com/siderolabs/talos/commit/b6a32fc1642f02a7b7e59744667126949de88808) fix: reject impersonation header without impersonator role
+* [`76e761d83`](https://github.com/siderolabs/talos/commit/76e761d83f7f894021613c6041aa77b21632851a) fix: validate ExtensionServiceConfig name
+* [`21b74679f`](https://github.com/siderolabs/talos/commit/21b74679fde83dc4d6025cb1f7c2e92a2f525ce5) feat: add support for chunked fstrim
+* [`5b7c96d75`](https://github.com/siderolabs/talos/commit/5b7c96d7533cd2989c3c2f25c7f4d71015f0f89f) feat: override the kubelet's image GC thresholds
+* [`7e972eecf`](https://github.com/siderolabs/talos/commit/7e972eecfff99e495dc41d89f5ef67466c373348) feat: impl. hypervisor network tap
+* [`90e22ed5b`](https://github.com/siderolabs/talos/commit/90e22ed5ba47f56944a76161298589387e1e7bcf) feat: update etcd to 3.7.2
+* [`2363acc1e`](https://github.com/siderolabs/talos/commit/2363acc1e6fdb24b752cb7bb5c08a1953322a80f) fix: hv domain status ctrl must use openpersistent
+* [`6d70efe9f`](https://github.com/siderolabs/talos/commit/6d70efe9fb617e7d17b03026f3f8f6f101481a63) feat: bring in Linux 6.18.54, runc 1.5.2
+* [`6b333c145`](https://github.com/siderolabs/talos/commit/6b333c145f80ae3be593b0f54af9678d799b3316) fix: don't overwrite currently booted on upgrade for GRUB
+* [`1ea1724bb`](https://github.com/siderolabs/talos/commit/1ea1724bbe88037f9c02d19191d172225ebde699) feat: add virtual machine CPU pinning and NUMA placement
+* [`cb9852c4e`](https://github.com/siderolabs/talos/commit/cb9852c4e1a60bf3eec0763966f4ff2cfc087396) feat: add VirtualMachineStatus resource
+* [`13426fd28`](https://github.com/siderolabs/talos/commit/13426fd28a74bb4cd9b4c017282ac0c24239400d) test: avoid racing CPU scaling sysfs writes
+* [`cad70acb2`](https://github.com/siderolabs/talos/commit/cad70acb2385e3b7cc7af42ae715ad2e859428d5) feat: add ignoreCtrlAltDelete to SecurityProfileConfig
+* [`494abedf6`](https://github.com/siderolabs/talos/commit/494abedf6c249b5fea4745c91d5a1b4a5faa493a) docs: clarify the KMS endpoint scheme
+* [`fede90e81`](https://github.com/siderolabs/talos/commit/fede90e815ec20e240e2d4bf308de9dae2d13680) feat: talosctl dashboard container support
+* [`691a26f18`](https://github.com/siderolabs/talos/commit/691a26f182d7c95aacc419cf9582565ae6989f5f) fix: installer-with-extension image tag handling
+* [`92fdb5b08`](https://github.com/siderolabs/talos/commit/92fdb5b08c5bd23632323da3d6e249f9bb82e19c) test: fix OOM kills in TinkSuite
+* [`bfa1ef264`](https://github.com/siderolabs/talos/commit/bfa1ef264848028b692f01f6a11b0673e7a22388) fix: drop devices from the last observed generation if they are gone
+* [`8c90991bd`](https://github.com/siderolabs/talos/commit/8c90991bdbba1145bc3148db82771ab1e2d817b2) feat: add LVFS metadata parsing and PKCS7 verification
+* [`3f3a1e01a`](https://github.com/siderolabs/talos/commit/3f3a1e01a41797bfe4f5a65b7f30224de6a21c78) fix: type VM CPU limits for 32-bit talosctl builds
+* [`6a1ff6688`](https://github.com/siderolabs/talos/commit/6a1ff6688133f7c66260e60d4a1ce833b1b536af) feat: place virtual machines in a Talos-owned cgroup partition
+* [`6ced93742`](https://github.com/siderolabs/talos/commit/6ced9374280dd995cc25ed31f0e2e5bbbf347b69) feat: handle the change in kubelet's CPU and memory policies
+* [`0438aa72d`](https://github.com/siderolabs/talos/commit/0438aa72df56a703ce602eaa7b280d23cf34f4a2) chore: mark generated code and reference docs as generated
+* [`d5393f3ef`](https://github.com/siderolabs/talos/commit/d5393f3efd67e79ac2682dc225314ac047e7030a) feat: reconcile virtual machine domains with libvirt
+* [`b230c581a`](https://github.com/siderolabs/talos/commit/b230c581ab80e8841471d62529524d1f092644cf) feat: update containerd to 2.3.6
+* [`0e7245da4`](https://github.com/siderolabs/talos/commit/0e7245da4750584eef224895a18f8b658b66eb31) fix: reject extra config merge paths
+* [`f3aa7374c`](https://github.com/siderolabs/talos/commit/f3aa7374c700b01555f6054dcabd4221fc35b8b4) feat: add CPU frequency scaling controller
+* [`cd48649d2`](https://github.com/siderolabs/talos/commit/cd48649d21dc9e7529e7d95f0ac47f4a62db33b4) chore: fix build of talosctl on non-Linux
+* [`ab6af70d1`](https://github.com/siderolabs/talos/commit/ab6af70d11516952ce8788e01d205f9aca274569) test: fix the md-boot pipeline
+* [`59ff84267`](https://github.com/siderolabs/talos/commit/59ff84267cd6b21dc6404cadcb6b40a86856ec37) feat: detect and publish hybrid ISO partitions
+* [`0e3511020`](https://github.com/siderolabs/talos/commit/0e3511020af9a24331c7dc108234abf3d59dfce2) test: add a test exercising partitions on top of DM devices
+* [`6304eeb40`](https://github.com/siderolabs/talos/commit/6304eeb4091aa9699dfcc469cecc145f26fc555f) fix: relax the validation for block device wipe
+* [`0553b3e51`](https://github.com/siderolabs/talos/commit/0553b3e514c33a86a9f93ac1d50b9809f7ea6616) feat: support partitions on device mapper devices
+* [`0962b72d6`](https://github.com/siderolabs/talos/commit/0962b72d6c3b50a64c80b70e58536d465c540d70) fix: disable storagepool controllers in container mode
+* [`5592dc59a`](https://github.com/siderolabs/talos/commit/5592dc59a827d0da975f1888fa7257d203eb66cf) feat: impl. virtualmachineconfig - networking
+* [`3c9c65f0f`](https://github.com/siderolabs/talos/commit/3c9c65f0fc75497915eb22daaaf7cc2e54f2635e) chore: validate VM domain XML against libvirt schema
+* [`a61097889`](https://github.com/siderolabs/talos/commit/a61097889209e2aae6f62a348ee081c3d72c4f53) feat: add libvirt storage pool configuration
+* [`515a590ea`](https://github.com/siderolabs/talos/commit/515a590ea96ffc8b871f7e93826dd668aa50456c) fix: pass boot partition UUID on kexec
+* [`b6ec9e7d8`](https://github.com/siderolabs/talos/commit/b6ec9e7d8d30fdf00b7ef1a3ed48b734c7e3e7e5) feat: translate virtual machine configuration into domain specs
+* [`a40182833`](https://github.com/siderolabs/talos/commit/a40182833f906fcfe93974ba90845cb525774dbf) refactor: hypervisor test pipeline
+* [`fa69d23b5`](https://github.com/siderolabs/talos/commit/fa69d23b55b11c54b6dc313d11cbdf7d149a48f5) chore: drop some talosctl gen subcommands
+* [`6fe8bafa5`](https://github.com/siderolabs/talos/commit/6fe8bafa5a91b91d0236849bec83c2c018dcaf79) fix: perform stricter validation of hostnames/search domains
+* [`ef123b413`](https://github.com/siderolabs/talos/commit/ef123b41396fe0a22f82bef8f7fba0a0db4a2746) feat: update Linux to 6.18.53
+* [`2976d533f`](https://github.com/siderolabs/talos/commit/2976d533fcc9e3f2e42bafca9e1644eeb0c3a570) refactor: add enums for vm conf str-fields
+* [`53ec6047e`](https://github.com/siderolabs/talos/commit/53ec6047e8d1b87ef60a2f85b18a159b7282cd56) test: bump Go version for cloud images
+* [`b56f98033`](https://github.com/siderolabs/talos/commit/b56f980331f1432f851c40d432e3f3cb0b7ca7e6) test: fix cilium triggered test
+* [`f11bd1c0a`](https://github.com/siderolabs/talos/commit/f11bd1c0a92ebdf302b97cde831fb2fec5d7920b) fix: handle correctly routes without outlinkname set
+* [`ab3d78b44`](https://github.com/siderolabs/talos/commit/ab3d78b44ff471d7b45466c282748a8d922eae05) feat: impl. virtualmachineconfig powerstate
+* [`ed7111fbb`](https://github.com/siderolabs/talos/commit/ed7111fbbfdfef40fd8b5c437bbba6c105ad74b7) feat: provide SecureBoot fingerprints used during boot
+* [`5248bba87`](https://github.com/siderolabs/talos/commit/5248bba87877181dc505600e49d667e0629fcaa0) docs: update bug issue template
+* [`ee0a723be`](https://github.com/siderolabs/talos/commit/ee0a723be89bf990bea2bc353650eeafe4bfcc4a) fix: do not disclose pre-shared Wireguard key in LinkStatus
+* [`56f9c6a08`](https://github.com/siderolabs/talos/commit/56f9c6a085546020f7f7127a6fbd5475d9fa85e7) chore: clean up unused settings in LVM reconcile controllers
+* [`a314372a1`](https://github.com/siderolabs/talos/commit/a314372a152e310b050b0afbd2e250d3d51c35eb) feat: impl. virtualmachineconfig - firmware
+* [`5f0b06335`](https://github.com/siderolabs/talos/commit/5f0b0633512788a7507684fb8d447ae8234639ed) feat: impl. virtualmachineconfig - console
+* [`34c306f32`](https://github.com/siderolabs/talos/commit/34c306f32c97c071de16763d7a72818b644ebac1) fix: report selected context in talosctl config info
+* [`36bed8610`](https://github.com/siderolabs/talos/commit/36bed861078a27fde49d293708fee531476f555a) fix: retry transient LVM reconciliation failures
+* [`93c711852`](https://github.com/siderolabs/talos/commit/93c711852fa26c72a8cb7b7b8cfba860a227891f) feat: impl. virtualmachineconfig - disks
+* [`f188ff448`](https://github.com/siderolabs/talos/commit/f188ff4481bb5770ac5905fff983af8803ee1fb5) feat: content library upload verification
+* [`4ecd21a54`](https://github.com/siderolabs/talos/commit/4ecd21a540d9a94afbf7b098557b4dabc139ccae) docs: add a note about the dev command to the qemu command
+* [`df493c685`](https://github.com/siderolabs/talos/commit/df493c6855dc35215c7727b22c65fb3f465b95e8) fix: ignore missing device nodes for inotify
+* [`a4b38516b`](https://github.com/siderolabs/talos/commit/a4b38516b3074da60dbced3e8ad1b44ef3f38da2) chore: automatic linting fixes
+* [`dfabc0ed7`](https://github.com/siderolabs/talos/commit/dfabc0ed73648107dbec1d56cfdc9438e1868527) chore: update dependencies
+* [`8cf987052`](https://github.com/siderolabs/talos/commit/8cf987052eb7ff0ae496d6ce0577064046ec2955) chore: bump CSI helm charts
+* [`d2de8e21c`](https://github.com/siderolabs/talos/commit/d2de8e21cfcb31094bf6c4c95d16dd96eef9f5fc) fix: preserve hostname under Docker (in container mode)
+* [`f04a3438e`](https://github.com/siderolabs/talos/commit/f04a3438e0009a506f88923673006d3c951fa5a4) feat: add macsec module
+* [`4d024ecf8`](https://github.com/siderolabs/talos/commit/4d024ecf861f3f8085af34bb654069c780ebbf81) feat: add virtualmachineconfig
+* [`571c4665d`](https://github.com/siderolabs/talos/commit/571c4665de6ea9936274f9da3d2fa8208fd4ba22) refactor: move size types to config/types/meta
+* [`cc815177d`](https://github.com/siderolabs/talos/commit/cc815177d5cb80aa8c937d1f514df78e1ea91560) fix: apply config patches last in talosctl cluster create
+* [`9d5901f7d`](https://github.com/siderolabs/talos/commit/9d5901f7d2a07664bccb41589ddef469c4bccbdf) feat: content library api, talosctl support
+* [`657a95a68`](https://github.com/siderolabs/talos/commit/657a95a68415a0c62f4616545ee77828354b63a4) chore: implement controller/resource tracer
+* [`a26d35862`](https://github.com/siderolabs/talos/commit/a26d35862a56b7ccaed943866534a0c70c9086ed) docs: clarify admission control and flannel config docs
+* [`5d1981eca`](https://github.com/siderolabs/talos/commit/5d1981eca996171fca0447d78564fda73a914fc1) feat: add contentlibrary resources, ctrl
+* [`b46b3b872`](https://github.com/siderolabs/talos/commit/b46b3b8726dd796647b97647b867cc4ce7f26d20) feat: implement boot device wait in volume manager
+* [`35d67a3a5`](https://github.com/siderolabs/talos/commit/35d67a3a59a0449a35a31b330f4d88e02b1865c8) test: fix the aws-arm64 test
+* [`956c739c9`](https://github.com/siderolabs/talos/commit/956c739c98b0a11aef8d4a5f5f8e049dd3928dc6) refactor: container dependency status spec
+* [`05f60de61`](https://github.com/siderolabs/talos/commit/05f60de61060a4cac421727dd4f0268a6c16191d) feat: report LLDP neighbors on physical links
+* [`2d2567ba8`](https://github.com/siderolabs/talos/commit/2d2567ba824e3768c74a1a5bd7ab068b6117bbf2) fix: use correct conditions on CRI <> sandboxd dependency
+* [`acdcc9cda`](https://github.com/siderolabs/talos/commit/acdcc9cda90ce2c72e9c341da967bd6a0d9ad329) feat: update Linux to 6.18.52
+* [`6e59bd86c`](https://github.com/siderolabs/talos/commit/6e59bd86c0cba38e255aee136a83ddca89a7c740) feat: update SideroLink library to v0.3.18
+* [`2f5cc2fb0`](https://github.com/siderolabs/talos/commit/2f5cc2fb0d258472fa7689d818c49633d491543f) fix: extend the USB settle code for more code paths
+* [`0e1fdd26a`](https://github.com/siderolabs/talos/commit/0e1fdd26a1a6905ba3b3e9949e84887741981357) feat: impl container status controller
+* [`64c3de56b`](https://github.com/siderolabs/talos/commit/64c3de56b191a5dae473ed245be3a892ebf2e5a3) chore: pass kernel version down to VEX generator
+* [`8fe31217d`](https://github.com/siderolabs/talos/commit/8fe31217db634b5a9de6e8a679d6e4e531029f8b) chore: update dockerfile syntax
+* [`fe4bd64c9`](https://github.com/siderolabs/talos/commit/fe4bd64c98764b8cab8ca756115ffbb74d72bfb4) chore: update integration k8s helm charts
+* [`0129eac91`](https://github.com/siderolabs/talos/commit/0129eac9121663a8eac02e3a51c5abf39749d567) chore: update helm, cilium cli
+* [`817a479c6`](https://github.com/siderolabs/talos/commit/817a479c6971e450be527691d3a317b08cf2ce6e) chore: update tools and pkgs
+* [`d66c60a98`](https://github.com/siderolabs/talos/commit/d66c60a9850ec31492a44d8c5288827a46248b20) fix: prevent sandboxd signal dispositions leaking into services
+* [`64f8f83c1`](https://github.com/siderolabs/talos/commit/64f8f83c1b1308d2e9d5e00e6c9bc9766a504a16) test: peer passively with the MetalLB speaker
+* [`75eea7897`](https://github.com/siderolabs/talos/commit/75eea78971cfdb9d3415b8339ba2176e31c4df01) test: stop ARP flux breaking the BGP VRF test
+* [`bebcad562`](https://github.com/siderolabs/talos/commit/bebcad562f213b542c5e5c153138ca07ca9f9624) fix: rebuild the BGP server when its VRF is recreated
+* [`175925220`](https://github.com/siderolabs/talos/commit/1759252207ffea9f56f3193340f05473e5949a35) fix: create GRUB bootloader ISOs only for BIOS
+* [`78a70ed5e`](https://github.com/siderolabs/talos/commit/78a70ed5ed5eba66a4130a5e9529645f87248e67) test: check owned mounts in hostns cleanup tests
+* [`ba50b647f`](https://github.com/siderolabs/talos/commit/ba50b647f78fe04773174c51202da504031aef4d) test: skip the macvlan DHCP test on full-CLOS clusters
+* [`7f5327d5b`](https://github.com/siderolabs/talos/commit/7f5327d5bb4db97edb6407bfdc1ee8f19d9a7b6a) fix: guard against nil config document slices
+* [`2e23abc13`](https://github.com/siderolabs/talos/commit/2e23abc139c7ad2497c3950c1dceb7cefa6f1bd2) fix: reconnect the WireGuard over gRPC tunnel after a failure
+* [`a1d2ce2a7`](https://github.com/siderolabs/talos/commit/a1d2ce2a70f9930dd3186cc9d0195b6e84381fa9) feat: support disk smart config and status
+* [`cc92d40a7`](https://github.com/siderolabs/talos/commit/cc92d40a77b6f442122a512b1f7459539fd8f028) fix: tighten the validation of v1alpha1 configs vs. migration
+* [`66c7d4505`](https://github.com/siderolabs/talos/commit/66c7d4505523f82a00a84bca3c3b95c3038f61aa) docs: clarify the kube-apiserver extra args and new config
+* [`5d2fa54ee`](https://github.com/siderolabs/talos/commit/5d2fa54eeeb9d2c2478a5b071a399bf20415c8a3) test: test Cilium with SELinux enforcing mode
+* [`8a615bf5a`](https://github.com/siderolabs/talos/commit/8a615bf5a3f2508c1b2bc3e44e7975d8c874f593) docs: correct the UnattendedInstallConfig name in the schema
+* [`4327e1083`](https://github.com/siderolabs/talos/commit/4327e108368dbc68b3dc50be226de1ce0b3f44ea) fix: make --insecure reachable for talosctl meta subcommands
+* [`f715d06a4`](https://github.com/siderolabs/talos/commit/f715d06a41bc169be71b422e9cd060595e85f9a8) fix: ignore apply config dry-run for try mode
+* [`850a4384b`](https://github.com/siderolabs/talos/commit/850a4384b05e112c487070dfafe6630c1ec8850a) test: add a way to provision extra DHCP entries in the test
+* [`8537cf06b`](https://github.com/siderolabs/talos/commit/8537cf06b65cfb958a407b0993f37fae6882008d) fix: drop logical links if they no longer declare as logical
+* [`b8aa858d9`](https://github.com/siderolabs/talos/commit/b8aa858d949a075402804382ed904a8e38d583e7) fix: resolve volume devices in shared selector helper
+* [`64355d0e3`](https://github.com/siderolabs/talos/commit/64355d0e30a59ace25d8112326c07e4855fda1e9) fix: create LVM physical volumes on the decrypted device
+* [`189086bd6`](https://github.com/siderolabs/talos/commit/189086bd6d0886619859c54eadb55106b58fb8e5) fix: bump history max cap to 1536
+* [`ee71f190e`](https://github.com/siderolabs/talos/commit/ee71f190eb6a25f55fcd13748dc01d24f6200da2) feat: upate Linux to 6.18.50
+* [`b735fd683`](https://github.com/siderolabs/talos/commit/b735fd68373a8b0738f235fb06728e406879df38) feat: add NixOS OVMF search path
+* [`f593732fa`](https://github.com/siderolabs/talos/commit/f593732fa3c8d4f45fadd13f81b21ad5b6a40135) fix: support ARMv7 talosctl builds
+* [`682a0c96d`](https://github.com/siderolabs/talos/commit/682a0c96d808dcb3e890fb06e8270bd4f1ce1e74) fix: gate NFS server behind linux build tag
+* [`5c5fd29e9`](https://github.com/siderolabs/talos/commit/5c5fd29e95f71d6a642f306e4326553bec164e39) fix: restrict generated configuration file permissions
+* [`85aa3ea93`](https://github.com/siderolabs/talos/commit/85aa3ea93b23ccd4a711cca4a0a188ff3e4052bc) feat: discover bmc over local ipmi interface
+* [`7ee755a87`](https://github.com/siderolabs/talos/commit/7ee755a87ab31b82007e4cbe5c71f79385c3515d) feat: add NFS external volume support
+* [`12dfb8e1a`](https://github.com/siderolabs/talos/commit/12dfb8e1a086bcd241267ff2ef15574506b0ca09) release(v1.15.0-alpha.0): prepare release
+* [`f3017d31e`](https://github.com/siderolabs/talos/commit/f3017d31eb1d9d98a09fdc729d3c979c031b7901) fix: add missing extension test patches for nfs
+* [`67ae852a9`](https://github.com/siderolabs/talos/commit/67ae852a9ac965d3c2ee4de2300a1075fa1a3e4b) fix: wait for USB settle explicitly
+* [`274dc8581`](https://github.com/siderolabs/talos/commit/274dc85814f1ca6cf2b47d0e481218d5da886f13) fix(security): define the permissions the 6.18 kernel expects in the classes
+* [`28841f4c4`](https://github.com/siderolabs/talos/commit/28841f4c40e72beea44e59a90bb1fc43a1daa230) fix: empty searchdomains dropped on merge
+* [`5a67d1e8e`](https://github.com/siderolabs/talos/commit/5a67d1e8e4bd6c45d84bcddd1e6fb96aecf8a405) chore: support correctly various disk types for the system disk
+* [`834ba888a`](https://github.com/siderolabs/talos/commit/834ba888a6ae2b45d83cd694548a173a00ff6c4b) fix: improve resilience of the action tracker against dropped conns
+* [`a2d35a90c`](https://github.com/siderolabs/talos/commit/a2d35a90cb1f50d2ed928006ec7b8f3286797e40) fix: notify about link alias changes
+* [`9de219cfb`](https://github.com/siderolabs/talos/commit/9de219cfbd159ea9646bc874b766dfb1a3afb93b) test: nvidia - switch to nri
+* [`24ef6f436`](https://github.com/siderolabs/talos/commit/24ef6f436348ed471bfda7ce28090be8fb7f9fd8) fix: use the final config version in upgrade-k8s
+* [`a1ec9d567`](https://github.com/siderolabs/talos/commit/a1ec9d567d5149220e41a5efbf369219bbcac077) docs: update CODE_OF_CONDUCT.md
+* [`6a8b836f2`](https://github.com/siderolabs/talos/commit/6a8b836f2cf18b1535de73ab6d6b7539bb42c69f) fix: set TCP keealive and user timeout on apid proxied connections
+* [`607ee15c9`](https://github.com/siderolabs/talos/commit/607ee15c9f1203fa3c7410b7200e98c2b9afc5d8) chore: use the host page cache for the QEMU cluster disks
+* [`a6bde65fd`](https://github.com/siderolabs/talos/commit/a6bde65fdad25fb4eb957e1f450761ee1e314c09) feat: allow generating an ECDSA service account key in secrets bundles
+* [`ecb012883`](https://github.com/siderolabs/talos/commit/ecb0128834405a214ee4b180adbb5c8e60d77e80) feat: update containerd to 2.3.5
+* [`54204560c`](https://github.com/siderolabs/talos/commit/54204560c221249be3e4159bd74da2313c1e2faa) feat: bump to containerd config version 4
+* [`a42ea1d4a`](https://github.com/siderolabs/talos/commit/a42ea1d4a168634901ef839fe1b4d370ad0fa0e9) feat: add KubeSpan peer endpoint filters
+* [`0bd0cc8fc`](https://github.com/siderolabs/talos/commit/0bd0cc8fcb5cebdfea45ca88bac96eb86673ff03) fix: ensure lockdown integrity in SecureBoot mode
+* [`7eb4e75c1`](https://github.com/siderolabs/talos/commit/7eb4e75c1c57764102f64c353e27de2bac596ffb) feat: add KmsgLogConfig extraTags support
+* [`01ebf95a0`](https://github.com/siderolabs/talos/commit/01ebf95a0b339a01284146dec4da119bc439cf00) feat: add VXLAN interface configuration support
+* [`019b5f432`](https://github.com/siderolabs/talos/commit/019b5f432120ea52ee9d952a14a0d4233ebc37b6) feat: add macvlan interface configuration support
+* [`f5dc088fd`](https://github.com/siderolabs/talos/commit/f5dc088fd144333ce5e9dc99eb060dc4ea14e6c1) fix: correct the bug with overlay assets in ESP being dropped
+* [`465a691f7`](https://github.com/siderolabs/talos/commit/465a691f7aa6c8d1bd2c3919074b9732fcca265a) feat: update Linux to 6.18.49
+* [`0666eed65`](https://github.com/siderolabs/talos/commit/0666eed659104b019004131bbc05928eeb02d971) fix: harden the code around kubelet's client certificate handling
+* [`5a2dfd460`](https://github.com/siderolabs/talos/commit/5a2dfd4600c1ccd5dabd532cfd5b5eaf578a5501) test: revert disabling PS/2 in QEMU
+* [`6b16225b6`](https://github.com/siderolabs/talos/commit/6b16225b6b71d1b9da10971e42d174b9159e0597) fix: correct typos in talosctl output, comments and config example
+* [`5da7387c9`](https://github.com/siderolabs/talos/commit/5da7387c9fc352d0c94299834b569b9b9d728ad3) docs: fix containerconfig.dependson examples
+* [`9f2eb6fb4`](https://github.com/siderolabs/talos/commit/9f2eb6fb4f5386ab67b3bf88830687fd7708594a) test: relax OOM test conditions
+* [`9361ad0c1`](https://github.com/siderolabs/talos/commit/9361ad0c1ae9e8ead32a84e3d72dc2d662c2ba6a) fix: normalize image reference when passing to image verification flow
+* [`7fd43a419`](https://github.com/siderolabs/talos/commit/7fd43a41930806b8c8fb7b872ed6ae8d324eac16) fix: name diskSelector in UnattendedInstallConfig validation errors
+* [`7aeb7d4a8`](https://github.com/siderolabs/talos/commit/7aeb7d4a840d46389ace6bab291f2f41b63d55e9) test: isolate base OCI spec test in BGP CLOS runs
+* [`27ea73811`](https://github.com/siderolabs/talos/commit/27ea73811f3c2f576f8bd68a50fe3b49ee34eb29) feat: add USB LAN78XX drivers to the rootfs
+* [`d7d41b53d`](https://github.com/siderolabs/talos/commit/d7d41b53d3f8b4c13ed73098d9e9f27c9db6a76b) fix: filter out passed metadata in API proxying
+* [`ba625bc5e`](https://github.com/siderolabs/talos/commit/ba625bc5ec8828e8b1ecff061b66e5f0deeb3ca7) fix: allow CSI volumes to be mounted with an SELinux context
+* [`fc0a1f020`](https://github.com/siderolabs/talos/commit/fc0a1f020f8f8728b8650c1513f51a2d028be6fe) test: libvirtd extensions
+* [`6e1c0cd42`](https://github.com/siderolabs/talos/commit/6e1c0cd42369725468f911e93600553ff28c0e47) fix: filter the output in talosctl
+* [`b1b173f59`](https://github.com/siderolabs/talos/commit/b1b173f598a41be77146e7a4a7daee2747b4a7fa) fix: treat desired roles empty as error in Talos API access
+* [`ed3a1e091`](https://github.com/siderolabs/talos/commit/ed3a1e091615cce88cffa3775b0eee06079c91c1) fix: handle Akamai/Linode metadata without IPv6
+* [`9c058f898`](https://github.com/siderolabs/talos/commit/9c058f898c1f9b45be003291c3cc6cefe747759c) feat: talos containers run with imagegccontroller
+* [`9cba2783f`](https://github.com/siderolabs/talos/commit/9cba2783f19e869d4a05ba410c3b1188ba466992) fix: container mount rshared propagation
+* [`241d55f37`](https://github.com/siderolabs/talos/commit/241d55f37f666b79bb130f16d1ab1928aa71c850) refactor: don't skip container tests in short mode
+* [`10e8fb449`](https://github.com/siderolabs/talos/commit/10e8fb449ac27ed4b0d9cea568b1c1e176706835) fix: ctr machinedaccss allowed roles
+* [`86628c57e`](https://github.com/siderolabs/talos/commit/86628c57e431a9a0321f0c607d2293fad76713c9) fix: validate received kubeconfig
+* [`083e7f923`](https://github.com/siderolabs/talos/commit/083e7f923e4d464b743c7a083e3739b2c5da123b) fix: drop dead legacy registries init from worker generation
+* [`a8c09fb73`](https://github.com/siderolabs/talos/commit/a8c09fb73c4bff28b5aed0aa3c963f002f974bf7) fix: exclude scheduler config from apiserver config version
+* [`b46c53e8f`](https://github.com/siderolabs/talos/commit/b46c53e8feea6672341d7b9cff272073af25c4fd) fix: keep the time sync boot timeout across a syncer restart
+* [`a4707d403`](https://github.com/siderolabs/talos/commit/a4707d4030be5e4c9c1069bb9e108efa4acf5f81) test: skip filemap heap test under race detector
+* [`86bfa8c21`](https://github.com/siderolabs/talos/commit/86bfa8c21a271b63461d387038ca503415ba792f) feat: bump kernel to 6.18.48
+* [`6ee461278`](https://github.com/siderolabs/talos/commit/6ee461278e53d22972289b096eb2bca86d7b7eb7) fix: escape output in the talosctl dashboard
+* [`1ee84b268`](https://github.com/siderolabs/talos/commit/1ee84b268939b5aa4fa1cb3f9de7299bb35eb635) fix: use os.Root in the talosctl extract path
+* [`d970ebca4`](https://github.com/siderolabs/talos/commit/d970ebca4c0d6fdc985c731a5ace648f50393760) chore: speed up unit-tests
+* [`d5f53edee`](https://github.com/siderolabs/talos/commit/d5f53edee65a1ab879cbff0289980f5fe062b6c8) fix: add checks for meta key in the API path
+* [`6b1d1845c`](https://github.com/siderolabs/talos/commit/6b1d1845cd9436ff527fe68c676323fb81383a67) feat: update COSI to 1.16.3
+* [`bfb8dfcc4`](https://github.com/siderolabs/talos/commit/bfb8dfcc4691607f4b1c8abe037b9b85b5a673d8) feat: add host extension pre-shutdown hooks
+* [`e434671d7`](https://github.com/siderolabs/talos/commit/e434671d7941a033d2bd92ebd720ff0cc6aa0d01) fix: preserve shared libs symlinks
+* [`fd0eee43f`](https://github.com/siderolabs/talos/commit/fd0eee43ff864330c735a711a2027ad34c362dbf) fix: drop libssl from the rootfs
+* [`f7065d3c2`](https://github.com/siderolabs/talos/commit/f7065d3c2b7516d5fb0289fe1f7f3766ea0b5ac0) fix: route creation churning every 100ms
+* [`6f7b08ab4`](https://github.com/siderolabs/talos/commit/6f7b08ab44e2401ad1226bf3a241e26519dd632f) chore: reduce verbosity of the grype scan
+* [`4f7f5c2fa`](https://github.com/siderolabs/talos/commit/4f7f5c2fa2e8d9fc4817716dfe2e746275a45f4d) fix: drop gRPC client keepalive aggressive settings in the tracker
+* [`1b1905a07`](https://github.com/siderolabs/talos/commit/1b1905a0780a9c2879d32658b2d3b62f213a0f96) chore: bump sigstore/rekor to v1.5.4
+* [`ea5484ba2`](https://github.com/siderolabs/talos/commit/ea5484ba2a7bd3db7f79915d712b2678fcb41cac) chore: add SPD5118 driver to squashfs
+* [`770e5cdd6`](https://github.com/siderolabs/talos/commit/770e5cdd6e5ecf12cddebda277ebc1eeb3445007) fix: preserve special modes when extracting files
+* [`613463d64`](https://github.com/siderolabs/talos/commit/613463d64f9e49ef51a09ca017ba0f01984ef8b8) feat: containers can connect to machined
+* [`abff95d73`](https://github.com/siderolabs/talos/commit/abff95d733da67678720d8f548e07d0fb67beaf0) feat: bump kubernetes to 1.37.0
+* [`ba2d9a773`](https://github.com/siderolabs/talos/commit/ba2d9a773bdfd820bf13414beecc5d66a77e7bfd) refactor: log filter stays enabled on enter press
+* [`0179b80f5`](https://github.com/siderolabs/talos/commit/0179b80f5b2cdb7639a0fc0f6bc8dc8816048289) fix: hostns etc mount
+* [`6dcde1d9e`](https://github.com/siderolabs/talos/commit/6dcde1d9e83878c86ac947369b802c31c9cdb342) feat: impl. container mount controller
+* [`48fe469a8`](https://github.com/siderolabs/talos/commit/48fe469a8860d801d1cd1e62fc647c0d6b0e41fd) fix: write the uploaded etcd snapshot atomically
+* [`f25b4a3cc`](https://github.com/siderolabs/talos/commit/f25b4a3cc22657a26352f7286f30dd1917487dd0) chore: update multipath notes
+* [`86d76b0df`](https://github.com/siderolabs/talos/commit/86d76b0df63c44433fa163b0de96b1462cdb0119) feat: support host extension services
+* [`d70eb0078`](https://github.com/siderolabs/talos/commit/d70eb0078119fa71eab46b882094883489888e99) feat: talos containers support for talosctl
+* [`4f56e5f44`](https://github.com/siderolabs/talos/commit/4f56e5f44466333dd07be4f7f6c2fba96a1e8543) fix: cache filemap layers on disk
+* [`1bb6e1f10`](https://github.com/siderolabs/talos/commit/1bb6e1f10101d23a7f65388bc41c31111e115d35) fix: skip selinux label for read-only/detached/external mounts
+* [`7ca297a11`](https://github.com/siderolabs/talos/commit/7ca297a11b841aa0dba5b0b196b3922f1c8719fa) feat: add xfrm interface module
+* [`e489f9538`](https://github.com/siderolabs/talos/commit/e489f95384b18c8148e3ad419d6c24b98a38039c) fix: capture packets correctly on VLANs
+* [`e12769b1f`](https://github.com/siderolabs/talos/commit/e12769b1fd66527aa881af6b28a23bc23dd250c0) test: update Image Factory Talos versions
+* [`17b631eb0`](https://github.com/siderolabs/talos/commit/17b631eb06a1aaf4045cd25889f87bd7e2756be5) feat: update Linux to 6.18.46
+* [`00ec33789`](https://github.com/siderolabs/talos/commit/00ec3378931013ca825a530a5200263fededbe4e) fix: enable additional SELinux permissions for Cilium
+* [`9c747cb2e`](https://github.com/siderolabs/talos/commit/9c747cb2e7f70d62cc49a8baa819121109cff3d6) fix: use os.Root in the untar path
+* [`f48e688bf`](https://github.com/siderolabs/talos/commit/f48e688bfa03225c5d6bece586da652d17b609b8) docs: update CRI customization example
+* [`15c3d1a4b`](https://github.com/siderolabs/talos/commit/15c3d1a4bc83c6e394a2bc5f4f1501df5ef7cbcb) test: apid tls provider
+* [`8979ecefe`](https://github.com/siderolabs/talos/commit/8979ecefe0a840e7021c0905ea4fae2d4ae639d1) feat: impl. container runtime controller
+* [`0ae93592b`](https://github.com/siderolabs/talos/commit/0ae93592b48407fe7e34bb915f7f6f8c571c8aa6) refactor: make runner.runner context-native
+* [`48e604d52`](https://github.com/siderolabs/talos/commit/48e604d52f2df6505a175a052af6bcfb681ef781) fix(talosctl): preserve uncompressed cached image layers
+* [`1205defbb`](https://github.com/siderolabs/talos/commit/1205defbbfa72120153ef511b3e93533a8adeee7) fix: use default terminal theme colors in talosctl dashboard
+* [`e8872ff71`](https://github.com/siderolabs/talos/commit/e8872ff714ed9b9c0844a2c4266e76cb878d54b9) fix: don't create new client in dry-run mode
+* [`f61de6f44`](https://github.com/siderolabs/talos/commit/f61de6f44915e974df5b83df1d55711a42ed6826) fix: preserve selected sd-boot entry on upgrade
+* [`ad8823176`](https://github.com/siderolabs/talos/commit/ad8823176e75b9cd07647ddde13c34f2ab77c663) feat: add a talosctl df command
+* [`78e378a48`](https://github.com/siderolabs/talos/commit/78e378a48c921ec74ad275d0ec231664d80b38dd) fix: use the UKI command line when the config has no install section
+* [`a469e965a`](https://github.com/siderolabs/talos/commit/a469e965ab01ba0822037c72d8e4b11940de590b) fix: persist in-memory meta on fresh install
+* [`a72281e5b`](https://github.com/siderolabs/talos/commit/a72281e5b98d55b0bfa6c1ba6499193e804c67ef) fix: drop lockdown=confidentiality default for 1.14+
+* [`f80fd0985`](https://github.com/siderolabs/talos/commit/f80fd098596d6e5591570c73c734014d06243fc2) fix: reduce stalls in the etcd member promotion cycle
+* [`3b3e0e955`](https://github.com/siderolabs/talos/commit/3b3e0e955f52ca1a2c0ee28b082e68dbccd97920) feat: update Go to 1.26.7
+* [`41c0c0a02`](https://github.com/siderolabs/talos/commit/41c0c0a02a995a2abd5dd254e850585ab00ccd2f) feat: update CoreDNS to 1.14.7
+* [`481f98d8c`](https://github.com/siderolabs/talos/commit/481f98d8c0141b6f8aeab7bcc5e780e1d77daf76) feat: update Kubernetes to 1.37.0-rc.1
+* [`dcfb17c96`](https://github.com/siderolabs/talos/commit/dcfb17c96f6bc5185a6bf0fad255fd75e1691d92) feat: implement support for primary setting for the BondConfig
+* [`63bd62c9c`](https://github.com/siderolabs/talos/commit/63bd62c9c19af5c2034b8b97c38ab117182f79eb) fix: watch IPv6 route changes in RouteSpecController
+* [`b2693f08e`](https://github.com/siderolabs/talos/commit/b2693f08e5028ddd97b0f8dc9c2c062a31d98fa9) feat: update Linux to 6.18.45
+* [`398d2be8d`](https://github.com/siderolabs/talos/commit/398d2be8dde97dc7ef5c08a2e180fb0b3c9842f8) fix: enable SELinux to work with overlays
+* [`df72d021f`](https://github.com/siderolabs/talos/commit/df72d021f73744fc662982444eba72dab0811d0d) fix: move the spike information field of the time.Status resource
+* [`8b5f1097b`](https://github.com/siderolabs/talos/commit/8b5f1097b353c263e8b8949ae713880056ad563b) chore: ensure nightlies only run in one region
+* [`f7305d6f5`](https://github.com/siderolabs/talos/commit/f7305d6f5dada6a8bb859b72ae5793a2c916738c) feat: impl ContainerInstanceController
+* [`fdf0efa8b`](https://github.com/siderolabs/talos/commit/fdf0efa8b0d0206192d2dd4d5dab5d93fc453cc2) feat: log peer address in gRPC request log
+* [`013b9489e`](https://github.com/siderolabs/talos/commit/013b9489e028f6ac5503ea1af66dfffb646429b6) feat: talosctl dashboard log filtering
+* [`5fcf360fe`](https://github.com/siderolabs/talos/commit/5fcf360feb4b01181cb73b452bf125379eb9f157) fix: truncate files replaced by system extensions
+* [`4c575c207`](https://github.com/siderolabs/talos/commit/4c575c207e2fdc2270286dce1debbe5d779dc7dc) fix: skip target settings for external volume mounts
+* [`c685f2712`](https://github.com/siderolabs/talos/commit/c685f271206d4108d8e759cae186e148bd2e5afa) chore: update disvulncheck dates
+* [`aaf35fbde`](https://github.com/siderolabs/talos/commit/aaf35fbde835d2b563bfee43805c5bb7c7d2583c) fix: use v1.13 config to test downgrade failure
+* [`2b0316913`](https://github.com/siderolabs/talos/commit/2b0316913a310741e7744909fa070ce4a22bda46) test: use tiny hostns debug image
+* [`42d72ed56`](https://github.com/siderolabs/talos/commit/42d72ed56e7b9c12e2605c586c6d2cfa7ba54ab5) feat: move IPVS support into modules
+* [`be6b96386`](https://github.com/siderolabs/talos/commit/be6b96386a99f2c90ac7337db570540644feb625) fix: support try mode apply without prior config
+* [`68876cc1e`](https://github.com/siderolabs/talos/commit/68876cc1eb0c70b879af28cd2e89b5411aaeed4c) fix: adjust cluster size for VFAT on ISO
+* [`9cb5dc9b9`](https://github.com/siderolabs/talos/commit/9cb5dc9b9135acfb4a560c897f51d49fd732e504) feat: update containerd to 2.3.4
+* [`32f7fc0df`](https://github.com/siderolabs/talos/commit/32f7fc0dfde48e606c359b10224329e226cc74f4) feat: impl ContainerImageController
+* [`5675ada21`](https://github.com/siderolabs/talos/commit/5675ada21daf729016678595bf6f4cd71713576b) test: add cachefilesd to the test matrix
+* [`a1183478a`](https://github.com/siderolabs/talos/commit/a1183478a35b53f04206112bc26e302d8844dd9d) fix: apply directory user volume mount security
+* [`55e0f6350`](https://github.com/siderolabs/talos/commit/55e0f63508a69ca89870ffc9e81a1eab397b2325) fix: install conntrack handler in accept ingress firewall mode
+* [`1c50b73fb`](https://github.com/siderolabs/talos/commit/1c50b73fbd0a2951df226103dd7e1718aa35ca26) fix: share IPC namespace with the host for extension services
+* [`6cda3e2e2`](https://github.com/siderolabs/talos/commit/6cda3e2e2bd71c5fbd54e20e744c12c6baa41a27) chore: prepare for Talos 1.15
+* [`8514d9963`](https://github.com/siderolabs/talos/commit/8514d99634a928c8c0b8f493b987bacb60980acf) fix: provide read-only random seed in the ISO
+</p>
+</details>
+
+### Dependency Changes
+
+* **cloud.google.com/go/auth**                   v0.24.1 -> v0.24.5
+* **github.com/anchore/clio**                    v0.1.1 -> v0.1.2
+* **github.com/anchore/grype**                   v0.121.0 -> v0.122.1
+* **github.com/anchore/syft**                    v1.55.0 -> v1.57.2
+* **github.com/coreos/go-oidc/v3**               v3.21.0 -> v3.22.0
+* **github.com/getkin/kin-openapi**              v0.149.0 -> v0.154.0
+* **github.com/go-jose/go-jose/v4**              v4.1.5 -> v4.1.9
+* **github.com/klauspost/compress**              v1.20.3 -> v1.20.5
+* **github.com/knadh/koanf/v2**                  v2.3.8 -> v2.4.1
+* **github.com/moby/moby/api**                   v1.56.1 -> v1.57.0
+* **github.com/ory/dockertest/v4**               v4.0.0 -> v4.0.1
+* **github.com/siderolabs/crypto**               v0.6.5 -> v0.7.1
+* **github.com/siderolabs/go-blockdevice/v2**    v2.0.36 -> v2.0.37
+* **github.com/siderolabs/talos**                v1.14.5 -> v1.15.0-rc.0
+* **github.com/siderolabs/talos/pkg/machinery**  v1.14.5 -> v1.15.0-rc.0
+* **github.com/sigstore/cosign/v3**              v3.1.3 -> v3.1.6
+* **github.com/sigstore/protobuf-specs**         v0.5.2 -> a84bc5ff572a
+* **github.com/sigstore/sigstore**               v1.11.0 -> v1.11.4
+* **github.com/sigstore/sigstore-go**            v1.3.0 -> v1.4.1
+* **github.com/spf13/pflag**                     v1.0.10 -> v1.1.0
+* **github.com/ulikunitz/xz**                    v0.5.17 -> v0.5.18
+* **go.yaml.in/yaml/v4**                         643e93b9c9be -> v4.0.0
+* **golang.org/x/crypto**                        v0.58.0 -> v0.60.0
+* **golang.org/x/oauth2**                        v0.37.0 -> v0.38.0
+* **golang.org/x/sync**                          v0.24.0 -> v0.25.0
+* **golang.org/x/sys**                           v0.49.0 -> v0.51.0
+
+Previous release can be found at [v1.8.0](https://github.com/siderolabs/image-factory/releases/tag/v1.8.0)
+
 ## [image-factory 1.8.0](https://github.com/siderolabs/image-factory/releases/tag/v1.8.0) (2026-11-03)
 
 Welcome to the v1.8.0 release of image-factory!
