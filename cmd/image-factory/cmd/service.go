@@ -635,12 +635,11 @@ func buildArtifactsManager(logger *zap.Logger, opts Options) (*artifacts.Manager
 		OverlayManifestImage:   opts.Artifacts.Core.Components.OverlayManifest,
 		TalosctlImage:          opts.Artifacts.Core.Components.Talosctl,
 
-		ExternalURL: opts.HTTP.ExternalURL,
-	}
+		ExtraExtensionManifestImage:     opts.Artifacts.ExtraExtensions.Manifest.Image(),
+		ExtraExtensionsImageRegistry:    opts.Artifacts.ExtraExtensions.Manifest.Registry,
+		InsecureExtraExtensionsRegistry: opts.Artifacts.ExtraExtensions.Manifest.Insecure,
 
-	if enterprise.Enabled() {
-		artifactsManagerOpts.ExtraExtensionManifestImage = opts.Enterprise.ExtraExtensions.Manifest.Image()
-		artifactsManagerOpts.ExtraExtensionsImageRegistry = opts.Enterprise.ExtraExtensions.Manifest.Registry
+		ExternalURL: opts.HTTP.ExternalURL,
 	}
 
 	artifactsManager, err := artifacts.NewManager(logger, artifactsManagerOpts)

@@ -63,14 +63,14 @@ func initFlags(args []string) error {
 	return nil
 }
 
-func initConfig() (cmd.Options, error) {
+func initConfig(configs *flags.Configs) (cmd.Options, error) {
 	opts := cmd.DefaultOptions
 
 	k := koanf.New(".")
 
 	// Handle config files.
 	// We support dotENV, JSON and YAML based on file extension.
-	for _, cfg := range config.Value() {
+	for _, cfg := range configs.Value() {
 		if err := k.Load(cfg.Provider, cfg.Parser); err != nil {
 			return opts, err
 		}
@@ -80,5 +80,7 @@ func initConfig() (cmd.Options, error) {
 		return opts, err
 	}
 
-	return opts, nil
+	err := cmd.InitConfigDeprecated(k, &opts)
+
+	return opts, err
 }

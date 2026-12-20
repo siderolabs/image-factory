@@ -9,6 +9,13 @@ artifacts:
    registry: registry.ghcr.io:5000
    insecure: true
 
+  # extraExtensions:
+  #   manifest:
+  #     registry: registry.local:5000
+  #     namespace: extension-testing
+  #     repository: extensions
+  #     insecure: true
+
   # private registry repository for schematics
   schematic:
     registry: registry.local:5000
@@ -94,12 +101,6 @@ authentication:
 
 
 enterprise:
-  # extraExtensions:
-  #   manifest:
-  #     registry: registry.local:5000
-  #     namespace: extension-testing
-  #     repository: extensions
-  #     insecure: true
   spdx:
     cache:
       # private registry repository for cached spdx

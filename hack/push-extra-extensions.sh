@@ -1,5 +1,5 @@
 #!/bin/sh
-# Waits for the registry, then seeds the enterprise extra-extension test catalog, extension image, and their cosign signatures.
+# Waits for the registry, then seeds the extra-extension test catalog, extension image, and their cosign signatures.
 # POSIX sh, as it also runs in the busybox-based crane image (see hack/dev/compose.yaml).
 #
 # Usage: hack/push-extra-extensions.sh <registry>

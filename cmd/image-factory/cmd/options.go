@@ -586,6 +586,9 @@ type ArtifactsOptions struct {
 	// Core contains configuration for core images used by the image factory.
 	Core CoreImagesOptions `koanf:"core"`
 
+	// ExtraExtensions contains configuration for custom extensions offered alongside the official ones.
+	ExtraExtensions ExtraExtensionsOptions `koanf:"extraExtensions"`
+
 	// Schematic is the OCI repository used to store schematic blobs required by the image factory for building images.
 	Schematic OCIRepositoryOptions `koanf:"schematic"`
 
@@ -882,9 +885,6 @@ func (o Auth0Options) DecodedSessionKey() ([]byte, error) {
 
 // EnterpriseOptions contains configuration for enterprise-specific features.
 type EnterpriseOptions struct {
-	// ExtraExtensions contains configuration for extra (custom) extensions.
-	ExtraExtensions ExtraExtensionsOptions `koanf:"extraExtensions"`
-
 	// SPDX contains configuration for SPDX document generation.
 	SPDX SPDXOptions `koanf:"spdx"`
 

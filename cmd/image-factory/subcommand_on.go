@@ -73,7 +73,7 @@ func runAdminToken(args []string, stdout io.Writer) error {
 		return errors.New("--subject is required: a bootstrap credential has to say which identity it acts for")
 	}
 
-	opts, err := initConfig()
+	opts, err := initConfig(config)
 	if err != nil {
 		return fmt.Errorf("failed to initialize config: %w", err)
 	}

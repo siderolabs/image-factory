@@ -68,6 +68,8 @@ func setupFactoryWithMetrics(t *testing.T, options cmd.Options) (context.Context
 	options.Artifacts.Installer.Internal = installerInternalRepository.OCIRepositoryOptions
 	options.Artifacts.RefreshInterval = time.Minute // use a short interval for the tests
 
+	options.Artifacts.ExtraExtensions.Manifest = extraExtensionsManifestFlag.OCIRepositoryOptions
+
 	setupSecureBoot(t, &options)
 	setupCacheSigningKey(t, &options)
 	setupEnterprise(t, &options)
@@ -313,10 +315,6 @@ func setupEnterprise(t *testing.T, options *cmd.Options) {
 
 	options.Authentication.Enabled = true
 	options.Authentication.HTPasswdPath = filepath.Join(configDir, "htpasswd")
-
-	options.Enterprise.ExtraExtensions = cmd.ExtraExtensionsOptions{
-		Manifest: extraExtensionsManifestFlag.OCIRepositoryOptions,
-	}
 }
 
 func authCredentials() (string, string) {
@@ -495,7 +493,7 @@ var (
 	vexDataRepositoryFlag          = mustNewDefaultOCIRepository(cmd.DefaultOptions.Enterprise.VEX.Data.String())
 	spdxCacheRepositoryFlag        = mustNewDefaultOCIRepository(cmd.DefaultOptions.Enterprise.SPDX.Cache.String())
 	tokenStorageRepositoryFlag     = mustNewDefaultOCIRepository(cmd.DefaultOptions.Authentication.Tokens.Storage.String())
-	extraExtensionsManifestFlag    = mustNewDefaultOCIRepository(cmd.DefaultOptions.Enterprise.ExtraExtensions.Manifest.String())
+	extraExtensionsManifestFlag    = mustNewDefaultOCIRepository(cmd.DefaultOptions.Artifacts.ExtraExtensions.Manifest.String())
 )
 
 func init() {

@@ -756,6 +756,59 @@ Use with caution, as this may expose security risks.
 
 ---
 
+### `artifacts.extraExtensions`
+
+ExtraExtensions contains configuration for custom extensions offered alongside the official ones.
+
+---
+
+### `artifacts.extraExtensions.manifest`
+
+Manifest specifies the OCI repository holding the extra extensions manifest image.
+
+It may live in a different registry than the official images.
+
+---
+
+### `artifacts.extraExtensions.manifest.registry`
+
+- **Type:** `string`
+- **Env:** `ARTIFACTS_EXTRAEXTENSIONS_MANIFEST_REGISTRY`
+
+Registry is the hostname of the container registry, e.g., `ghcr.io`.
+This is where images are stored.
+
+---
+
+### `artifacts.extraExtensions.manifest.namespace`
+
+- **Type:** `string`
+- **Env:** `ARTIFACTS_EXTRAEXTENSIONS_MANIFEST_NAMESPACE`
+
+Namespace is the repository namespace or organization within the registry, e.g., `sidero-labs`.
+Some registries allow repositories without a namespace.
+
+---
+
+### `artifacts.extraExtensions.manifest.repository`
+
+- **Type:** `string`
+- **Env:** `ARTIFACTS_EXTRAEXTENSIONS_MANIFEST_REPOSITORY`
+
+Repository is the name of the repository inside the namespace, e.g., `talos`.
+Combined with Registry and Namespace, it forms the fully qualified repository path.
+
+---
+
+### `artifacts.extraExtensions.manifest.insecure`
+
+- **Type:** `bool`
+- **Env:** `ARTIFACTS_EXTRAEXTENSIONS_MANIFEST_INSECURE`
+
+Insecure allows connections to registries over HTTP or with invalid TLS certificates.
+
+---
+
 ### `artifacts.schematic`
 
 Schematic is the OCI repository used to store schematic blobs required by the image factory for building images.
@@ -1238,59 +1291,6 @@ Enterprise contains configuration for enterprise-specific features.
 
 ---
 
-### `enterprise.extraExtensions`
-
-ExtraExtensions contains configuration for extra (custom) extensions.
-
----
-
-### `enterprise.extraExtensions.manifest`
-
-Manifest specifies the OCI repository holding the extra extensions manifest image.
-
-It may live in a different registry than the official images.
-
----
-
-### `enterprise.extraExtensions.manifest.registry`
-
-- **Type:** `string`
-- **Env:** `ENTERPRISE_EXTRAEXTENSIONS_MANIFEST_REGISTRY`
-
-Registry is the hostname of the container registry, e.g., `ghcr.io`.
-This is where images are stored.
-
----
-
-### `enterprise.extraExtensions.manifest.namespace`
-
-- **Type:** `string`
-- **Env:** `ENTERPRISE_EXTRAEXTENSIONS_MANIFEST_NAMESPACE`
-
-Namespace is the repository namespace or organization within the registry, e.g., `sidero-labs`.
-Some registries allow repositories without a namespace.
-
----
-
-### `enterprise.extraExtensions.manifest.repository`
-
-- **Type:** `string`
-- **Env:** `ENTERPRISE_EXTRAEXTENSIONS_MANIFEST_REPOSITORY`
-
-Repository is the name of the repository inside the namespace, e.g., `talos`.
-Combined with Registry and Namespace, it forms the fully qualified repository path.
-
----
-
-### `enterprise.extraExtensions.manifest.insecure`
-
-- **Type:** `bool`
-- **Env:** `ENTERPRISE_EXTRAEXTENSIONS_MANIFEST_INSECURE`
-
-Insecure allows connections to registries over HTTP or with invalid TLS certificates.
-
----
-
 ### `enterprise.spdx`
 
 SPDX contains configuration for SPDX document generation.
@@ -1584,6 +1584,12 @@ artifacts:
         insecure: false
         namespace: ""
         registry: ghcr.io
+    extraExtensions:
+        manifest:
+            insecure: false
+            namespace: ""
+            registry: ""
+            repository: ""
     installer:
         external:
             insecure: false
@@ -1682,12 +1688,6 @@ containerSignature:
     publicKeyHashAlgo: sha256
     subjectRegExp: (@siderolabs\.com$|^releasemgr-svc@talos-production\.iam\.gserviceaccount\.com$)
 enterprise:
-    extraExtensions:
-        manifest:
-            insecure: false
-            namespace: ""
-            registry: ""
-            repository: ""
     scanner:
         cache:
             capacity: 4096
@@ -1761,6 +1761,10 @@ IF_ARTIFACTS_CORE_COMPONENTS_TALOSVEXDATA=
 IF_ARTIFACTS_CORE_INSECURE=false
 IF_ARTIFACTS_CORE_NAMESPACE=
 IF_ARTIFACTS_CORE_REGISTRY=ghcr.io
+IF_ARTIFACTS_EXTRAEXTENSIONS_MANIFEST_INSECURE=false
+IF_ARTIFACTS_EXTRAEXTENSIONS_MANIFEST_NAMESPACE=
+IF_ARTIFACTS_EXTRAEXTENSIONS_MANIFEST_REGISTRY=
+IF_ARTIFACTS_EXTRAEXTENSIONS_MANIFEST_REPOSITORY=
 IF_ARTIFACTS_INSTALLER_EXTERNAL_INSECURE=false
 IF_ARTIFACTS_INSTALLER_EXTERNAL_NAMESPACE=
 IF_ARTIFACTS_INSTALLER_EXTERNAL_REGISTRY=
@@ -1836,10 +1840,6 @@ IF_CONTAINERSIGNATURE_ISSUERREGEXP=
 IF_CONTAINERSIGNATURE_PUBLICKEYFILE=
 IF_CONTAINERSIGNATURE_PUBLICKEYHASHALGO=sha256
 IF_CONTAINERSIGNATURE_SUBJECTREGEXP=(@siderolabs\.com$|^releasemgr-svc@talos-production\.iam\.gserviceaccount\.com$)
-IF_ENTERPRISE_EXTRAEXTENSIONS_MANIFEST_INSECURE=false
-IF_ENTERPRISE_EXTRAEXTENSIONS_MANIFEST_NAMESPACE=
-IF_ENTERPRISE_EXTRAEXTENSIONS_MANIFEST_REGISTRY=
-IF_ENTERPRISE_EXTRAEXTENSIONS_MANIFEST_REPOSITORY=
 IF_ENTERPRISE_SCANNER_CACHE_CAPACITY=4096
 IF_ENTERPRISE_SCANNER_CACHE_TTL=15m0s
 IF_ENTERPRISE_SCANNER_DATABASEMAXAGE=120h0m0s

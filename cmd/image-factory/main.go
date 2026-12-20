@@ -62,7 +62,7 @@ func runWithContext(ctx context.Context) error {
 		return err
 	}
 
-	opts, err := initConfig()
+	opts, err := initConfig(config)
 	if err != nil {
 		return fmt.Errorf("failed to initialize config: %w", err)
 	}

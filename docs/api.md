@@ -911,7 +911,7 @@ machine:
 > An extension or overlay image is proxied only after the list for a Talos version that references it has been fetched, for example by opening that version in the UI, calling `GET /version/<version>/extensions/official` or `GET /version/<version>/overlays/official`, or building a schematic for it.
 > Until then, and after a factory restart, pulls of that image return `404 Not Found`.
 > A miss does not trigger a fetch.
-> Extensions from `enterprise.extraExtensions` live in a different registry and are not proxied.
+> Extensions from `artifacts.extraExtensions` live in a different registry and are not proxied.
 
 The proxy forwards these OCI Distribution operations:
 

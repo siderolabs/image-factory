@@ -1003,8 +1003,8 @@ func testDownloadFrontend(ctx context.Context, t *testing.T, baseURL string) {
 	t.Run("extra extensions", func(t *testing.T) {
 		t.Parallel()
 
-		if !enterprise.Enabled() {
-			t.Skip()
+		if extraExtensionsManifestFlag.Repository == "" {
+			t.Skip("no extra extensions manifest configured")
 		}
 
 		// the extra extension is built only for the v1.13.4 talos version
