@@ -1,0 +1,22 @@
+owner: |
+    foo: 
+      bar: baz
+overlay:
+    image: ""
+    name: ""
+    options:
+        list:
+            - |
+              foo: 
+                bar: baz
+        value: |
+            foo: 
+              bar: baz
+customization:
+    embeddedMachineConfiguration: |
+        foo: 
+          bar: baz
+    extraKernelArgs:
+        - |
+          foo: 
+            bar: baz

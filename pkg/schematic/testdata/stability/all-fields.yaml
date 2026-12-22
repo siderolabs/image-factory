@@ -1,0 +1,35 @@
+owner: alice
+overlay:
+    image: siderolabs/sbc-raspberrypi
+    name: rpi_generic
+    options:
+        configTxt: |
+            dtoverlay=foo
+customization:
+    embeddedMachineConfiguration: |
+        apiVersion: v1alpha1
+        kind: HostnameConfig
+        hostname: foo
+        ---
+        machine: {}
+    extraKernelArgs:
+        - -console
+        - console=ttyS0,115200n8
+        - net.ifnames=0
+    meta:
+        - key: 10
+          value: '{"externalIPs":["192.0.2.1"]}'
+        - key: 12
+          value: |
+            foo:
+              bar: baz
+    systemExtensions:
+        officialExtensions:
+            - siderolabs/gvisor
+            - siderolabs/amd-ucode
+    bootloader: sd-boot
+    secureboot:
+        enrollKeys: force
+        includeWellKnownCertificates: true
+    diskImage:
+        sectorSize: 4096

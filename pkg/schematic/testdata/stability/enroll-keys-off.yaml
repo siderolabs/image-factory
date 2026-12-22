@@ -1,0 +1,3 @@
+customization:
+    secureboot:
+        enrollKeys: "off"

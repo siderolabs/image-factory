@@ -1,0 +1,19 @@
+overlay:
+    image: ""
+    name: ""
+    options:
+        list:
+            - |2
+               foo
+              bar
+        value: |4
+             foo
+            bar
+customization:
+    embeddedMachineConfiguration: |4
+         foo
+        bar
+    extraKernelArgs:
+        - |2
+           foo
+          bar

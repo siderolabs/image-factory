@@ -1,0 +1,25 @@
+overlay:
+    image: ""
+    name: ""
+    options:
+        bool: true
+        emptyList: []
+        emptyMap: {}
+        float: 1.5
+        floatLarge: 1e+21
+        floatSmall: 1e-07
+        int: -42
+        intLarge: 1099511627776
+        list:
+            - foo
+            - 1
+            - - bar
+              - baz
+            - a: 1
+              b: 2
+        map:
+            nested:
+                foo: bar
+        "null": null
+        string: "yes"
+customization: {}
