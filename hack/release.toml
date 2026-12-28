@@ -5,47 +5,7 @@ project_name = "image-factory"
 github_repo = "siderolabs/image-factory"
 match_deps = "^github.com/(siderolabs/[a-zA-Z0-9-]+)$"
 
-previous = "v1.8.0"
+previous = "v1.9.0"
 pre_release = false
 
 [notes]
-
-    [notes.byte_ranges]
-        title = "Byte Range Requests"
-        description = """\
-Image assets that are built on demand or streamed from S3 support single byte range requests (`206 Partial Content`).
-This allows HTTP importers that need ranges, such as KubeVirt CDI via nbdkit, to pull images straight from the factory.
-Multiple or malformed ranges are answered with the whole asset (`200`).
-"""
-
-    [notes.proxy]
-        title = "Extension and Overlay Image Proxy"
-        description = """\
-Extension and overlay images are proxied through the factory registry by digest.
-Clients can point a `ghcr.io` registry mirror at the factory instead of pulling from GitHub.
-An image is proxied only after the extension or overlay list for a Talos version that references it has been loaded by the factory.
-
-The Talos container image is now part of the proxied component images, configurable with `artifacts.core.components.talos`.
-"""
-
-    [notes.scanner]
-        title = "Configurable Enterprise Scanner"
-        description = """\
-Enterprise only: the vulnerability scanner can be disabled with `enterprise.scanner.enabled: false`; SBOM and VEX remain available.
-The vulnerability database age limit (five days by default) is configurable with `enterprise.scanner.databaseMaxAge`, or `0s` to accept a database of any age.
-The scan summary shows the database build date.
-"""
-
-    [notes.ui]
-        title = "UI Improvements"
-        description = """\
-* The wizard keeps the back and next buttons in place, disabling the next button while waiting instead of hiding it.
-* Creating a schematic shows a spinner next to the navigation buttons instead of blanking the page.
-* `talosctl` downloads are loaded separately from the assets endpoint, so the final page no longer waits on them.
-"""
-
-    [notes.misc]
-        title = "Other Changes"
-        description = """\
-* `siderolabs/nonfree-kmod-nvidia-lts` is aliased to `siderolabs/nvidia-open-gpu-kernel-modules-lts` for Talos 1.15.
-"""
