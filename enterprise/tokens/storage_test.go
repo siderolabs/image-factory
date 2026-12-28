@@ -325,3 +325,96 @@ func TestStorageListScansOnlyOneOrgRepository(t *testing.T) {
 	// The tag is the jti itself, so a lookup needs no listing and no hashing of the token ID.
 	require.ElementsMatch(t, [][]string{{"jti-1", "jti-2"}, {"jti-3"}}, tagSets)
 }
+
+func TestStorageListReadsTagsConcurrently(t *testing.T) {
+	t.Parallel()
+
+	var (
+		armed       atomic.Bool
+		inFlight    atomic.Int32
+		maxInFlight atomic.Int32
+	)
+
+	reg := registry.New()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if armed.Load() && r.Method == http.MethodGet && strings.Contains(r.URL.Path, "/manifests/") {
+			cur := inFlight.Add(1)
+			for {
+				prev := maxInFlight.Load()
+				if cur <= prev || maxInFlight.CompareAndSwap(prev, cur) {
+					break
+				}
+			}
+
+			time.Sleep(25 * time.Millisecond)
+			inFlight.Add(-1)
+		}
+
+		reg.ServeHTTP(w, r)
+	}))
+	t.Cleanup(srv.Close)
+
+	s := newTestStorageAt(t, strings.TrimPrefix(srv.URL, "http://"), time.Minute)
+	ctx := t.Context()
+
+	const total = 12
+	for i := range total {
+		rec := tokens.Record{
+			ID:        fmt.Sprintf("jti-%02d", i),
+			Name:      fmt.Sprintf("node-%02d", i),
+			CreatedAt: time.Unix(int64(1000+i), 0),
+			ExpiresAt: time.Now().Add(time.Hour),
+		}
+		if i%4 == 3 {
+			rec.ExpiresAt = time.Now().Add(-time.Minute)
+		}
+
+		require.NoError(t, s.Create(ctx, "org_a", rec))
+
+		if i%4 == 2 {
+			require.NoError(t, s.Revoke(ctx, "org_a", rec.ID))
+		}
+	}
+
+	armed.Store(true)
+
+	records, err := s.List(ctx, "org_a")
+	require.NoError(t, err)
+	require.Len(t, records, 6)
+	require.Greater(t, maxInFlight.Load(), int32(1), "expected concurrent tag reads during List")
+}
+
+func TestStorageInlineAnnotationAvoidsBlobFetchAndFallsBackToLayer(t *testing.T) {
+	t.Parallel()
+
+	var blobGets atomic.Int32
+
+	reg := registry.New()
+	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		if r.Method == http.MethodGet && strings.Contains(r.URL.Path, "/blobs/") {
+			blobGets.Add(1)
+		}
+
+		reg.ServeHTTP(w, r)
+	}))
+	t.Cleanup(srv.Close)
+
+	host := strings.TrimPrefix(srv.URL, "http://")
+	s := newTestStorageAt(t, host, time.Minute)
+	ctx := t.Context()
+
+	require.NoError(t, s.Create(ctx, "org_a", activeRecord("jti-inline", "inline-token")))
+
+	blobGets.Store(0)
+
+	valid, err := s.Valid(ctx, "org_a", "jti-inline")
+	require.NoError(t, err)
+	require.True(t, valid)
+	require.Zero(t, blobGets.Load(), "Valid on annotated manifest must not issue a layer blob GET")
+
+	records, err := s.List(ctx, "org_a")
+	require.NoError(t, err)
+	require.Len(t, records, 1)
+	require.Equal(t, "jti-inline", records[0].ID)
+	require.Zero(t, blobGets.Load(), "List on annotated manifests must not issue layer blob GETs")
+}

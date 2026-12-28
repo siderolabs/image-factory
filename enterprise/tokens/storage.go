@@ -27,6 +27,7 @@ import (
 	"github.com/google/go-containerregistry/pkg/v1/partial"
 	"github.com/google/go-containerregistry/pkg/v1/remote"
 	"github.com/google/go-containerregistry/pkg/v1/types"
+	"golang.org/x/sync/errgroup"
 
 	"github.com/siderolabs/image-factory/internal/apitoken"
 	"github.com/siderolabs/image-factory/internal/regtransport"
@@ -35,6 +36,14 @@ import (
 
 // RecordMediaType is the media type for an API token record stored in the OCI registry.
 const RecordMediaType types.MediaType = "application/vnd.sidero.dev-image.api-token-record+json"
+
+// recordManifestAnnotation embeds the JSON record directly in the OCI image manifest so Valid and
+// List resolve in a single manifest GET without fetching the layer blob (nor following CDN redirects),
+// while retaining the layer for backward compatibility with older readers and records.
+const recordManifestAnnotation = "dev.sidero.image-factory/api-token-record"
+
+// maxConcurrentRecordReads bounds parallel registry reads during token listing.
+const maxConcurrentRecordReads = 16
 
 // ErrNotFound is returned when a token ID isn't present in an org's records.
 var ErrNotFound = errors.New("tokens: token not found")
@@ -170,17 +179,35 @@ func (s *Storage) readRecords(ctx context.Context, orgID string) ([]Record, erro
 		return nil, fmt.Errorf("tokens: failed to list records for org %q: %w", orgID, err)
 	}
 
+	storedRecords := make([]storedRecord, len(tags))
+
+	g, gctx := errgroup.WithContext(ctx)
+	g.SetLimit(maxConcurrentRecordReads)
+
+	for i, tag := range tags {
+		g.Go(func() error {
+			stored, readErr := s.readRecord(gctx, repository.Tag(tag))
+			if readErr != nil {
+				return fmt.Errorf("tokens: failed to read record tag %q for org %q: %w", tag, orgID, readErr)
+			}
+
+			storedRecords[i] = stored
+
+			return nil
+		})
+	}
+
+	if err := g.Wait(); err != nil {
+		return nil, err
+	}
+
+	now := time.Now()
 	tokens := make([]Record, 0, len(tags))
 
-	for _, tag := range tags {
-		stored, readErr := s.readRecord(ctx, repository.Tag(tag))
-		if readErr != nil {
-			return nil, fmt.Errorf("tokens: failed to read record tag %q for org %q: %w", tag, orgID, readErr)
-		}
-
+	for _, stored := range storedRecords {
 		// Verify the embedded org ID as well as the hashed repository path so even a
 		// theoretical hash collision cannot expose another organization's record.
-		if stored.OrgID != orgID || stored.Revoked || !stored.Record.ExpiresAt.After(time.Now()) {
+		if stored.OrgID != orgID || stored.Revoked || !stored.Record.ExpiresAt.After(now) {
 			continue
 		}
 
@@ -207,6 +234,17 @@ func (s *Storage) readRecord(ctx context.Context, ref name.Tag) (storedRecord, e
 	img, err := desc.Image()
 	if err != nil {
 		return storedRecord{}, fmt.Errorf("failed to read record image: %w", err)
+	}
+
+	if manifest, manifestErr := img.Manifest(); manifestErr == nil {
+		if raw, ok := manifest.Annotations[recordManifestAnnotation]; ok {
+			var stored storedRecord
+			if err := json.Unmarshal([]byte(raw), &stored); err != nil {
+				return storedRecord{}, fmt.Errorf("failed to parse manifest record annotation: %w", err)
+			}
+
+			return stored, nil
+		}
 	}
 
 	layers, err := img.Layers()
@@ -250,12 +288,21 @@ func (s *Storage) pushRecord(ctx context.Context, orgID string, record Record, r
 		return fmt.Errorf("tokens: failed to create token %q layer for org %q: %w", record.ID, orgID, err)
 	}
 
-	img, err := mutate.AppendLayers(empty.Image, layer)
+	base := mutate.MediaType(empty.Image, types.OCIManifestSchema1)
+
+	img, err := mutate.AppendLayers(base, layer)
 	if err != nil {
 		return fmt.Errorf("tokens: failed to append token %q layer for org %q: %w", record.ID, orgID, err)
 	}
 
-	if err := s.pusher.Push(ctx, s.orgRepository(orgID).Tag(record.ID), img); err != nil {
+	annotated, ok := mutate.Annotations(img, map[string]string{
+		recordManifestAnnotation: string(data),
+	}).(v1.Image)
+	if !ok {
+		return fmt.Errorf("tokens: failed to annotate token %q image for org %q", record.ID, orgID)
+	}
+
+	if err := s.pusher.Push(ctx, s.orgRepository(orgID).Tag(record.ID), annotated); err != nil {
 		return fmt.Errorf("tokens: failed to push token %q for org %q: %w", record.ID, orgID, err)
 	}
 
